@@ -1,6 +1,6 @@
 # 技术栈与数据接口
 
-开发机用 CPython 3.12、PyArrow 25.0.1、NumPy 1.26.3，P03 另以 CPython 3.12.7 / PyArrow 16.1.0 复核。课程集群为 Spark 2.0.0 Standalone、Hadoop 2.7.7、Oracle JDK 8、Python 2.7.5。P00–P03 与 P05-T01 已验收，T01 另在本机 PySpark 4.0.1 / JDK 21 全量对账。其余见[计划](plan.md)。[依赖锁定](requirements.txt) · [第三方声明](THIRD_PARTY_NOTICES.md)
+开发机用 CPython 3.12、PyArrow 25.0.1、NumPy 1.26.3，P03 另以 CPython 3.12.7 / PyArrow 16.1.0 复核。课程集群为 Spark 2.0.0 Standalone、Hadoop 2.7.7、Oracle JDK 8、Python 2.7.5。P00–P03 与 P05-T01 已验收，T01 另在本机 PySpark 4.0.1 / JDK 21 全量对账。P05-T02/T03 已实现并待验收，另在 CPython 3.12.10 的 Windows 开发机验证。其余见[计划](plan.md)。[依赖锁定](requirements.txt) · [第三方声明](THIRD_PARTY_NOTICES.md)
 
 ## 按流程选型
 
@@ -13,7 +13,7 @@
 | P03-T02 集群对账 | PySpark 2 RDD + Python 2.7 标准库从固定清洗表取 UTC 整数微秒，在三台 Worker 双跑 106 列画像，各输出 24 个 gzip 分区及节点记录。PyArrow 按键核对类型、空值、数值，绝对与相对容差均 1e-12。[复跑报告](reports/p03/p03_t02_repeat.json) |
 | P04 聚类（计划） | Spark 2 的 VectorAssembler、StandardScaler、KMeans 拟合多组 K 和种子，按原始单位解释质心与代表样本。Python 3 用 scikit-learn 在固定样本记录距离、缩放、轮廓系数、簇规模与跨种子 ARI。Spark ClusteringEvaluator 始于 2.3.0。[API](https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.evaluation.ClusteringEvaluator.html) · [聚类](https://spark.apache.org/docs/latest/ml-clustering.html) |
 | P05-T01 运行评分 | PySpark 按工作流重分区并排序，Python 有界窗口计算精确中位数、MAD 和重试尾部。课程 Spark 2 与本机 Spark 4 各双跑，跨版本逐键一致，Python 独立复算 751 个目标。[接口](#p05-scoring) |
-| P05-T02/T03 生命周期与回测（计划） | Spark SQL 周面板、持续性规则和时间回放。每个工作流可有多个沉寂、恢复或突发区间，保留起止周与既往节律。用已知变化点测延迟，稳定序列估误报，标出末端截尾。 |
+| P05-T02/T03 生命周期与回测 | PyArrow 读 P03 周面板，标准库按工作流单遍扫描，每个判断只用此前的周。合成序列测延迟与误报，再按周回放真实面板。每个工作流可有多个沉寂、恢复或突发区间，保留起止周、报警周与既往节律，标出末端截尾。全量约 3 秒。核心函数只依赖标准库，可按 P05-T01 的 RDD 方式包装，集群复跑归 P08。[口径](#p05-lifecycle) |
 | P06 日志指纹（计划） | 以仓库 TAR 分工，Python `tarfile/zipfile/io/re` 逐 ZIP、逐成员读，避免 driver 整批解压或收集全文。Parquet 记录规则命中、有效行数、定位与解析状态，从 attempt 聚合到 run。 |
 | P07 联合评分（计划） | 在协调节点用 scikit-learn IsolationForest、pandas、DuckDB 处理约三万条有日志 run。同样本对比结构化与联合模型，将 `score_samples` 转为高分表异常。记录切分、种子、缺失率、排名和 Top-K 重合；移除相关日志特征组重训，回查原始证据。[接口](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html) |
 | P08/P09 查询演示与协作（计划） | DuckDB 查汇总表与索引，Streamlit/Plotly.py 按工作流、run、时间展示原型、时间线、排名、证据及无日志状态。Git 管理源码和文档。[权限](AGENTS.md) |
@@ -42,6 +42,7 @@ P01 从 19 个源字段投影 13 列，保留 UTC 字符串、状态与空值。
 | 事件 · `workflow_event_mix` | `repo_id, workflow_path, event` | 原始事件（缺失记 unknown）的 `run_count` 与 `run_share`，可回查画像比例。 |
 | 周 · `workflow_week` | `repo_id, workflow_path, week_start_utc` | 全输入首末 UTC 周的连续网格（11,396 × 59），每周为周一起半开七天。完整工作流首次出现前为 `before_first_observation`（计数 null），此后采集首末周为 `partial`，其余为 `complete`（无 run 记 0）。非 cohort 锚点有观测周为 `partial`，包括首次出现前在内的未观测周为 `unknown`（计数 null）。字段含 run 数、活跃日数、八类结论计数、completed 重试数及有效耗时中位数、P90。 |
 | 截点 · `workflow_asof` | `repo_id, workflow_path, cutoff_id` | 窗口从当时最早可见 run 到 cutoff，天数为 `prior_window_days`。`n_prior_runs` 计截点前创建的 run；活跃日、日频率、间隔仅依创建时间。结论须 completed、非空、最终更新严格早于 cutoff，所得 `n_prior_outcomes` 作跳过率分母，失败率用可见 success + failure。重试率分母 `n_prior_known_attempts` 为可见 completed 中已知有效次数，耗时仅用可见 completed 的有效值。全局截点只出已出现工作流；显式指定已知键可在首个 run 前出冷启动行。不可估计记 null，以 `has_prior_runs/has_prior_outcomes` 标记。 |
+| 区间 · `lifecycle_intervals` | `repo_id, workflow_path, interval_type, start_week_utc` | P05-T02。沉寂、恢复、突发区间各一行。`detection_status` 为 detected、below_threshold、low_support 或 spike（仅一周超阈值）；另有 `end_week_utc`、`alarm_week_utc`（未报警为空）、`detection_delay_weeks`、`length_weeks`。`boundary` 为 closed 或 right_censored，恢复行为空。沉寂行带此前已观测周数与活跃周数、间隔 p95、阈值周数和 `recovery_week_utc`；恢复行回链 `dormancy_start_week_utc`、`dormancy_end_week_utc`；突发行带起始周的基线中位数、阈值和区间峰值。下游取区间时过滤 `detection_status = 'detected'`。 |
 | attempt · `attempt_index`（现有）、`attempt_fingerprint`（P06 约定） | `run_id, attempt` | 索引含 `repo_id`、相对输入根的 `tar_path`、`tar_member`、`archive_bytes`。指纹将记 `parse_status`（parsed/no_target_member/failed）、`eligible_lines`、信号计数。已解析零命中记 0，未解析特征为 null。 |
 | 证据行 · `log_evidence`（P06 约定） | `run_id, attempt, member, line_no` | ZIP 成员原名，解码后从 1 起的原始行号，过滤保留原定位。一行多命中共用标签列表，展示脱敏摘录。 |
 
@@ -65,6 +66,23 @@ P01 六类锚点各取最小 run ID，可重叠。单次工作流按全表计，
 - **重试。** 平台次数须 ≥1，n 为历史有效次数个数，t 为其中次数 ≥ 目标的个数，`retry_score = (n−t)/(n+1)`，目标仅 1 次时得 0。保留 `n_attempts/tail_count`。
 - **输出。** `score` 取可用分项最大值；两项、一项、零项可用分别记 `score_status=scored/partial/unscored`，零项时得分 null。`reason` 解释排除、支持不足、缺指标、零分 within_baseline，或非零主导项的耗时方向、重试、并列。保留目标观测值、分母。有效最终更新有时也属于 unscored 行，查可用分数须看状态；阈值与误报留 P05-T03。
 - **发布。** 每次写新批次，读回核验双向键集、总数、唯一数、时间类型，再发布成功 manifest。记录 P02 token、分片摘要、脚本 SHA-256、窗口、样本清单摘要、Spark 版本、应用 ID、节点实际行数。样本与全量取同一清洗批次历史。[复跑](README.md#p05-run-scores)
+
+<a name="p05-lifecycle"></a>
+
+### P05-T02/T03 区间口径与时间回放
+
+- **周的可用性。** 只有 `complete` 周参与检测。`partial` 周有运行时可结束一段沉寂，无运行时既不延续也不新起沉寂。`before_first_observation`、`unknown` 和计数为空的周中断连续性并重置既往历史；缺失的周不是零运行周。
+- **沉寂。** 连续的完整零运行周。既往节律取同一段连续观测内、起点之前相邻活跃周的间隔，p95 用最近秩定义，取第 ⌈0.95n⌉ 个，与 P03 的线性插值分位数不同。阈值周数 L = max(4, ⌈1.5 × p95⌉)，没有间隔时取 4。长度达到 L 才报警，报警周是第 L 个零周，延迟 L−1 周。
+- **恢复。** 已确认的沉寂之后第一个有运行的观测周，延迟 0，可以是 partial 周。恢复周可以同时是突发的第一周。
+- **突发。** 对每个有运行的完整周，λ 取此前最近 12 个活跃完整周的计数中位数，不含此前沉寂的零周。阈值为 max(5, ⌈λ + 3√(λ+1)⌉)，是泊松上尾的正态近似。连续两周不低于各自的阈值才成区间，报警在第二周，延迟 1 周；只有一周超阈值记为 spike。
+- **支持度。** 起点之前同一段须有 4 个以上观测周且其中 4 个以上活跃周，否则沉寂记 low_support，不报警，也不进入突发检验。
+- **边界。** 沉寂或突发延续到最后一个完整周为 right_censored，长度只是下界。
+- **冻结参数。** l_min 4 周、gap_factor 1.5、gap_percentile 0.95、min_history 4 周、min_active 4 周、baseline_active_weeks 12、z 3.0、min_count 5、min_burst_weeks 2，SHA-256 `0016cd2f…`。周计数默认 `run_count`；`effective_runs`（减去 skipped）只作敏感性对照。
+- **窗口。** 按报警周的 UTC 周一归类。基线 2025-08-11 至 2026-03-29，调参 2026-03-30 至 06-28，评估 2026-06-29 至 09-20，共 12 个完整周；09-21 的 partial 周另计。
+- **调参。** 只用合成序列，9 个场景各 100 个种子、每个 104 周，随机源为 `numpy.random.default_rng([场景序号, 种子])`。目标是稳定场景误报 ≤ 0.1 次/工作流年、沉寂中位延迟 ≤ 4 周。先验参数达标则保留，否则只有网格中某个替代方案同时满足两个目标才替换。评估后若改参数，须把 `EVALUATION_ROUND` 加一并在此登记。
+- **回放。** 评估窗口逐周重跑，每周只见截至该周的行，报警与全量运行逐项比较；另在调参和评估的起点截断数据，比较此前的报警。
+- **复核抽样。** 种子 20261129。沉寂和突发各抽 20 个评估窗口内的报警区间，对照取同工作流、同长度且不含已检测区间的完整周窗口，没有时借用其他工作流。run 级取窗口内分数最高的 50 个和 50 个随机 run，以 `score_at_utc` 落在评估窗口且有分数为准。复核表不含分组、分数和原因；结论填入 `verdict` 列后传回，程序给出两组比例、Wilson 95% 区间和差值。
+- **已验证环境。** CPython 3.12.10、PyArrow 25.0.1、NumPy 1.26.3，Windows 11。输入为 P03 批次 `p03-76f186f2…` 的 `workflow_week` 与 `workflow_asof`。run 级复核以合成样例测试，真实分数表待接入。[结果](history.md#p05-lifecycle-local)
 
 ## 环境定版与复现
 

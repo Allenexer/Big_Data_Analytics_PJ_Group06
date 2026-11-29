@@ -6,7 +6,7 @@
 
 ## 当前可用内容
 
-P00–P03、P05-T01 已验收。P01 提供共用样本，P02 完成五节点盘点、清洗、分区实验和日志覆盖审计。P03 在三台 Worker 双跑，11,396 个工作流的 106 列画像与独立实现一致，含 59 个 UTC 周的四表已发布至 HDFS。P05-T01 在同一批次给 4,112,526 个 run 各留一行，两次集群全量与本机 Spark 4 逐键一致。[运行评分](#p05-run-scores)
+P00–P03、P05-T01 已验收。P01 提供共用样本，P02 完成五节点盘点、清洗、分区实验和日志覆盖审计。P03 在三台 Worker 双跑，11,396 个工作流的 106 列画像与独立实现一致，含 59 个 UTC 周的四表已发布至 HDFS。P05-T01 在同一批次给 4,112,526 个 run 各留一行，两次集群全量与本机 Spark 4 逐键一致。[运行评分](#p05-run-scores) P05-T02 从周面板检测沉寂、恢复与突发区间，P05-T03 按周回放评估，两者已在一台 Windows 开发机的全量面板上验证，待主责复跑和人工复核后验收。[区间与回放](#p05-lifecycle)
 
 原件从课程群或组内共享目录按文件名获取。Git 保存代码和文档，本地或共享存储保存原件与数据批次。
 
@@ -213,6 +213,30 @@ score "$OUT/repeat" --partitions 17
 
 用 `hdfs dfs -get` 分别取回三个完整批次，在 Python 3 开发机将 `verify_scores` 的三个批次参数指向导出目录，加 `--compare-local-full 本机全量批次目录`，核对跨版本逐键结果及各 Worker 行数。[集群验收](reports/p05/p05_t01_cluster_acceptance.json) · [HDFS 独立读回](reports/p05/p05_t01_hdfs_readback.json)
 
+<a name="p05-lifecycle"></a>
+
+### P05-T02/T03 生命周期区间与时间回放
+
+Python 3 入口读取 P03 已验收批次的 `workflow_week.parquet`。目录带 `manifest.json` 时按清单核对摘要；只取回单个 Parquet 时，`--expect-p03` 用入库的 P03 验收记录核对。样本与全量是同一入口，换 `--p03-batch` 即可。全量两步各需数秒到十几秒，相同输入重跑会复用批次，报告逐字节一致。[口径](technology_stack.md#p05-lifecycle)
+
+第一个命令在标准输出给出纯 ASCII 的 JSON。批次目录由输出根目录和其中的 `batch_id` 拼出，路径含中文时在 Git Bash 和 PowerShell 下都能取到：
+
+```sh
+P03=<P03 批次目录或 workflow_week.parquet>
+python -m ghawtrace.p05.lifecycle_pipeline --p03-batch "$P03" --output-root .local/p05-lifecycle \
+  --expect-p03 reports/p03/p03_t02_acceptance.json \
+  --report reports/p05/p05_t02_acceptance.json > .local/p05-lifecycle-result.json
+BATCH=.local/p05-lifecycle/$(python -c 'import json; print(json.load(open(".local/p05-lifecycle-result.json"))["batch_id"])')
+python -m ghawtrace.p05.backtest --p03-batch "$P03" --lifecycle-batch "$BATCH" \
+  --output-root .local/p05-backtest --report reports/p05/p05_t03_acceptance.json
+```
+
+第一个命令返回批次目录，其中 `lifecycle_intervals.parquet` 每个沉寂、恢复或突发区间一行。下游取 `detection_status` 为 `detected` 的行，按仓库和工作流连周面板画时间线。第二个命令先确认 T02 批次由同一面板和冻结配置生成，再调参、逐周回放，并在 `.local/p05-backtest/p05-backtest-<hash>/` 留下调参表和复核表。[T02 验收](reports/p05/p05_t02_acceptance.json) · [T03 验收](reports/p05/p05_t03_acceptance.json)
+
+**周区间的人工复核。** 在 `review_intervals.csv` 的 `verdict` 列填 `real_change`、`normal_rhythm`、`data_problem` 或 `insufficient_evidence`，另存后重跑第二个命令并加 `--interval-verdicts <另存的文件>`。报告给出报警组和对照组各自的比例、Wilson 95% 区间和差值。
+
+**高分 run 的人工复核。** 需要 P05-T01 的全量分数表，加 `--run-scores <P05-T01 批次目录或 run_scores 数据集>` 后另出 `review_runs.csv`，结论取 `real_anomaly`、`normal` 或 `insufficient_evidence`，用 `--run-verdicts` 传回。
+
 ### 教师脚本双分片抽查（可选）
 
 macOS/Linux 需 `pyarrow`、`pandas`、`unar`、教师脚本和 `runs.rar`。
@@ -241,7 +265,7 @@ PY
 
 ## 系统设计与开发顺序
 
-万明浩交付集群、清洗与分区实验，黄志成主责画像，刘陈昱完成日志覆盖审计、协作画像集群复算并交付 P05-T01。接下来季雨昊做 P04 聚类，龙启波做 P05 生命周期检测与回测，张锦稷做 P06 日志指纹与定位。P07 比较结构化与联合评分，P08 集成查询演示。run 创建范围为 2025-08-14 至 2026-09-21（UTC），按最终更新计的评分时点延至 2026-10-17。[分工与验收](plan.md) · [课程索引](technology_stack.md#课程资料与查阅路径) · [Git 规则](AGENTS.md)
+万明浩交付集群、清洗与分区实验，黄志成主责画像，刘陈昱完成日志覆盖审计、协作画像集群复算并交付 P05-T01。接下来季雨昊做 P04 聚类，张锦稷做 P06 日志指纹与定位；龙启波的 P05 生命周期检测与回测已有代码和本机验证，待复跑确认。P07 比较结构化与联合评分，P08 集成查询演示。run 创建范围为 2025-08-14 至 2026-09-21（UTC），按最终更新计的评分时点延至 2026-10-17。[分工与验收](plan.md) · [课程索引](technology_stack.md#课程资料与查阅路径) · [Git 规则](AGENTS.md)
 
 ## 课程交付
 
