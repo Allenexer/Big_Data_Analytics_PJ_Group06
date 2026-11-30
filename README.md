@@ -237,6 +237,12 @@ python -m ghawtrace.p05.backtest --p03-batch "$P03" --lifecycle-batch "$BATCH" \
 
 **高分 run 的人工复核。** 需要 P05-T01 的全量分数表，加 `--run-scores <P05-T01 批次目录或 run_scores 数据集>` 后另出 `review_runs.csv`，结论取 `real_anomaly`、`normal` 或 `insufficient_evidence`，用 `--run-verdicts` 传回。
 
+**参数选择证据（补充，不修改冻结配置）。** 对 9 个参数的 36 个单参数替代值做扩展合成比较（208 周、每场景 400 个种子、15 个场景），并核对全量面板的调参起点覆盖率；沿用上面的 `P03`。判定只用合成标签与覆盖率，评估窗口只作描述；36 个候选无严格占优，冻结配置保持不变。[报告](reports/p05/p05_t03_parameter_evidence.json) · [口径](technology_stack.md#p05-lifecycle)
+
+```sh
+python -m ghawtrace.p05.parameter_evidence --p03-batch "$P03" --output reports/p05/p05_t03_parameter_evidence.json
+```
+
 ### 教师脚本双分片抽查（可选）
 
 macOS/Linux 需 `pyarrow`、`pandas`、`unar`、教师脚本和 `runs.rar`。
