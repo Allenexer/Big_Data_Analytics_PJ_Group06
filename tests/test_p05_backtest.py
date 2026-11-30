@@ -368,15 +368,23 @@ class Backtest(unittest.TestCase):
         workflows = synthetic_panel()
         p03 = write_panel(self.root / "p03", workflows)
         groups, _ = read_panel(p03)
-        self.assertEqual(backtest.asof_check(p03, groups, EVALUATION)["status"], "not_available")
+        with self.assertRaisesRegex(ValueError, "workflow_asof not found"):
+            backtest.asof_check(p03, groups, EVALUATION)
         written = write_asof(p03, workflows)
         result = backtest.asof_check(p03, groups, EVALUATION)
         self.assertEqual((result["status"], result["workflows_with_prior_runs"], result["mismatches"]),
                          ("checked", written, 0))
+        self.assertEqual((result["duplicates"], result["missing"], result["extra"]), (0, 0, 0))
         self.assertEqual(written, sum(any(week < 46 and value[1] for week, value in weeks.items())
                                       for weeks in workflows.values()))
         write_asof(p03, workflows, corrupt=True)
         self.assertEqual(backtest.asof_check(p03, groups, EVALUATION)["mismatches"], written)
+        table = pq.read_table(p03 / backtest.ASOF_FILE)
+        pq.write_table(pa.concat_tables([table, table.slice(0, 1)]), p03 / backtest.ASOF_FILE)
+        self.assertEqual(backtest.asof_check(p03, groups, EVALUATION)["duplicates"], 1)
+        if table.num_rows > 1:
+            pq.write_table(table.slice(0, table.num_rows - 1), p03 / backtest.ASOF_FILE)
+            self.assertEqual(backtest.asof_check(p03, groups, EVALUATION)["missing"], 1)
 
     def test_summaries_on_hand_made_workflows(self):
         groups = {
@@ -417,8 +425,9 @@ class Backtest(unittest.TestCase):
         self.assertEqual((reused, fields["task"], fields["upstream"]["lifecycle_batch"], fields["windows"]["evaluation"]["weeks"]),
                          (False, "P05-T03", batch.name, 12))
         self.assertEqual([check["name"] for check in fields["checks"] if not check["ok"]], [])
-        self.assertEqual((fields["review"]["intervals"], fields["review"]["runs"]["status"]),
-                         ({"status": "awaiting_verdicts"}, "awaiting_verdicts"))
+        self.assertEqual((fields["review"]["intervals"]["status"], fields["review"]["intervals"]["primary_comparison"],
+                          fields["review"]["runs"]["status"]),
+                         ("awaiting_verdicts", "judgeable", "awaiting_verdicts"))
         self.assertEqual(sorted(item.name for item in target.iterdir()),
                          sorted(["manifest.json", *backtest.BASE_FILES, *backtest.RUN_FILES]))
         intervals_key = json.loads((target / "review_intervals_key.json").read_text(encoding="utf-8"))["review_id"]
@@ -468,6 +477,26 @@ class Backtest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "frozen configuration"):
             backtest.prepare(p03, deliver(p03, self.root / "other", config={**FROZEN_CONFIG, "z": 3.5})[0],
                              self.root / "backtest")
+
+    def test_truncated_evaluation_window_is_rejected(self):
+        workflows = {(1, "w.yml"): {week: ("complete", 5, 0) for week in range(48)}}
+        p03 = write_panel(self.root / "p03", workflows)
+        batch = deliver(p03, self.root / "lifecycle")[0]
+        with self.assertRaisesRegex(ValueError, "not fully observed"):
+            backtest.prepare(p03, batch, self.root / "backtest")
+
+    def test_reused_t03_output_is_hash_checked(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        write_asof(p03, workflows)
+        scores = score_batch(self.root / "scores")
+        batch = deliver(p03, self.root / "lifecycle")[0]
+        target, _ = backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
+        sheet = target / "review_intervals.csv"
+        content = sheet.read_bytes()
+        sheet.write_bytes(content[:1] + b"X" + content[2:])
+        with self.assertRaisesRegex(ValueError, "Stored T03 output"):
+            backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
 
     def test_lifecycle_batch_must_be_the_delivered_one(self):
         p03 = write_panel(self.root / "p03", synthetic_panel())

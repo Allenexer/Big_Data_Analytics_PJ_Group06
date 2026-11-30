@@ -682,24 +682,61 @@ def reviewed(key, verdicts, vocabulary, groups):
     return result
 
 
+def review_limitations(entries, review_result):
+    """Explicit sampling limitations for the interval review."""
+    controls = [entry for entry in entries if entry["group"] == "control"]
+    flagged = [entry for entry in entries if entry["group"] == "flagged"]
+    spans = {}
+    for entry in controls:
+        spans.setdefault((entry["repo_id"], entry["workflow_path"]), []).append(
+            (week_number(date.fromisoformat(entry["window_start_week_utc"])),
+             week_number(date.fromisoformat(entry["window_end_week_utc"]))))
+    overlapping_pairs = 0
+    for workflow_spans in spans.values():
+        ordered = sorted(workflow_spans)
+        overlapping_pairs += sum(left[1] >= right[0] for left, right in zip(ordered, ordered[1:]))
+    flagged_lengths = Counter(entry["length_weeks"] for entry in flagged)
+    control_lengths = Counter(entry["length_weeks"] for entry in controls)
+    excess = sum(max(0, count - flagged_lengths[length]) for length, count in control_lengths.items())
+    return {
+        "insufficient_controls": review_result.get("control", {}).get("counts", {}).get("insufficient_evidence", 0),
+        "overlapping_control_pairs": overlapping_pairs,
+        "control_lengths_exceeding_flagged": excess,
+        "note": "Wilson intervals assume independent samples; overlapping controls and unequal length counts are limitations.",
+    }
+
+
 def asof_check(source, groups, first):
-    """P03's as-of table at the evaluation start must agree with the weekly counts."""
+    """P03's as-of table at the evaluation start must be complete and agree with weeks.
+
+    A missing file is an error for a formal backtest. Keys must be unique, every
+    workflow with prior runs must be present, and no unexpected key may appear.
+    """
     folder = Path(source).resolve()
     file = folder / ASOF_FILE if folder.is_dir() else folder.parent / ASOF_FILE
     if not file.is_file():
-        return {"status": "not_available", "sha256": None, "mismatches": None}
+        raise ValueError(f"workflow_asof not found: {file}")
     cutoff = week_date(first).isoformat()
     table = pq.read_table(file, columns=["repo_id", "workflow_path", "cutoff_id", "n_prior_runs", "has_prior_runs"])
     table = table.filter(pc.equal(table["cutoff_id"], cutoff))
     if not table.num_rows:
         raise ValueError(f"workflow_asof has no rows at {cutoff}")
+    rows = table.to_pylist()
+    keys = [(row["repo_id"], row["workflow_path"]) for row in rows]
+    duplicates = len(keys) - len(set(keys))
+    actual = set(keys)
+    expected = {key for key, weeks in groups.items()
+                if any(week < first and count is not None and count > 0 for week, _, count in weeks)}
+    missing = len(expected - actual)
+    extra = len(actual - expected)
     mismatched = 0
-    for row in table.to_pylist():
+    for row in rows:
         runs = sum(count for week, _, count in groups.get((row["repo_id"], row["workflow_path"]), [])
                    if week < first and count is not None)
         mismatched += runs != row["n_prior_runs"] or (runs > 0) != row["has_prior_runs"]
     return {"status": "checked", "sha256": sha256_file(file), "cutoff_id": cutoff,
-            "workflows_with_prior_runs": table.num_rows, "mismatches": mismatched}
+            "workflows_with_prior_runs": len(actual), "expected_workflows": len(expected),
+            "duplicates": duplicates, "missing": missing, "extra": extra, "mismatches": mismatched}
 
 
 # -------------------------------------------------------------------- driver
@@ -719,9 +756,12 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
     found, _ = scan(groups)
     if not pq.read_table(Path(lifecycle_batch) / INTERVAL_FILE).equals(intervals_to_table(found)):
         raise ValueError("Stored lifecycle intervals differ from a fresh run")
-    first, last = starts["evaluation"], last_complete_week(groups)
-    if first > last:
-        raise ValueError("The panel has no complete week in the evaluation window")
+    first = starts["evaluation"]
+    panel_last = last_complete_week(groups)
+    last = stops["evaluation"] - 1  # final complete week of the evaluation window
+    if last > panel_last or not any(week == last and state == "complete"
+                                    for rows in groups.values() for week, state, _ in rows):
+        raise ValueError("The evaluation period is not fully observed through its last complete week")
     full = {key_of(repo, workflow, row): row for repo, workflow, row in found if row["alarm"] is not None}
 
     tuning = tune()
@@ -770,12 +810,19 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
          "detail": {"alarms": week_replay["alarms"], "mismatches": week_replay["mismatches"]}},
         {"name": "data_cut_at_window_ends", "ok": all(check["mismatches"] == 0 for check in cut_checks),
          "detail": {check["cutoff_week_utc"]: check["mismatches"] for check in cut_checks}},
-        {"name": "asof_prior_runs_agree_with_weeks", "ok": asof["mismatches"] in (None, 0),
-         "detail": {"status": asof["status"], "workflows": asof.get("workflows_with_prior_runs"),
-                    "mismatches": asof["mismatches"]}},
+        {"name": "asof_complete_and_agrees_with_weeks",
+         "ok": asof["duplicates"] == 0 and asof["missing"] == 0 and asof["extra"] == 0
+         and asof["mismatches"] == 0 and asof["expected_workflows"] == asof["workflows_with_prior_runs"],
+         "detail": {"status": asof["status"], "workflows": asof["workflows_with_prior_runs"],
+                    "expected": asof["expected_workflows"], "duplicates": asof["duplicates"],
+                    "missing": asof["missing"], "extra": asof["extra"], "mismatches": asof["mismatches"]}},
         {"name": "control_windows_inside_evaluation", "ok": control_bounds_ok,
          "detail": {"controls": len(control_rows),
                     "unavailable": sampling.get("control_unavailable", {})}},
+        {"name": "evaluation_window_fully_observed",
+         "ok": last == stops["evaluation"] - 1 and last <= panel_last,
+         "detail": {"expected_last": week_date(stops["evaluation"] - 1).isoformat(),
+                    "panel_last": week_date(panel_last).isoformat()}},
     ]
     failed = [check["name"] for check in checks if not check["ok"]]
     if failed:
@@ -784,9 +831,12 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
     def build(staging):
         interval_key = write_review(staging / "review_intervals.csv", entries, INTERVAL_SHEET, INTERVAL_KEY, "I")
         write_json(staging / "review_intervals_key.json", {"seed": SEED, "review_id": interval_key})
+        interval_review = reviewed(interval_key, verdicts["intervals"], VERDICTS["intervals"],
+                                   GROUPS["intervals"])
+        interval_review["primary_comparison"] = "judgeable"
+        interval_review["limitations"] = review_limitations(entries, interval_review)
         reviews = {"per_type": REVIEW_PER_TYPE, "runs": RUN_REVIEW, **sampling,
-                   "intervals": reviewed(interval_key, verdicts["intervals"], VERDICTS["intervals"],
-                                         GROUPS["intervals"])}
+                   "intervals": interval_review}
         if review_runs is not None:
             run_key = write_review(staging / "review_runs.csv", review_runs, RUN_SHEET, RUN_KEY, "R")
             write_json(staging / "review_runs_key.json", {"seed": SEED + 1, "review_id": run_key})
@@ -795,7 +845,8 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
         else:
             reviews["runs"] = {"status": "not_run", "reason": "no --run-scores given: P05-T01 scores are required"}
         write_json(staging / "tuning.json", tuning)
-        return ({name: {"bytes": (staging / name).stat().st_size} for name in files},
+        return ({name: {"bytes": (staging / name).stat().st_size,
+                        "sha256": sha256_file(staging / name)} for name in files},
                 {"task": "P05-T03", "evaluation_round": EVALUATION_ROUND, "seed": SEED,
                  "upstream": {"p03_batch": delivered["upstream"]["p03_batch"],
                               "verified": delivered["upstream"]["verified"],
@@ -829,6 +880,12 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
                    "evaluation_round": EVALUATION_ROUND}
     batch_id = "p05-backtest-" + hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode()).hexdigest()
     target, reused = publish(output_root, batch_id, files, build)
+    if reused:
+        manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+        for name in files:
+            recorded = manifest.get("outputs", {}).get(name, {})
+            if recorded.get("sha256") != sha256_file(target / name) or recorded.get("bytes") != (target / name).stat().st_size:
+                raise ValueError(f"Stored T03 output differs from its manifest: {name}")
     return target, reused
 
 
