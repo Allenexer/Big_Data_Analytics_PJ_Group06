@@ -233,9 +233,9 @@ python -m ghawtrace.p05.backtest --p03-batch "$P03" --lifecycle-batch "$BATCH" \
 
 第一个命令返回批次目录，其中 `lifecycle_intervals.parquet` 每个沉寂、恢复或突发区间一行。下游取 `detection_status` 为 `detected` 的行，按仓库和工作流连周面板画时间线。第二个命令先确认 T02 批次由同一面板和冻结配置生成，再调参、逐周回放，并在 `.local/p05-backtest/p05-backtest-<hash>/` 留下调参表和复核表。[T02 验收](reports/p05/p05_t02_acceptance.json) · [T03 验收](reports/p05/p05_t03_acceptance.json)
 
-**周区间的人工复核。** 在 `review_intervals.csv` 的 `verdict` 列填 `real_change`、`normal_rhythm`、`data_problem` 或 `insufficient_evidence`，另存后重跑第二个命令并加 `--interval-verdicts <另存的文件>`。报告给出每组结论分布、全样本比例、剔除证据不足后的可判断子集比例、Wilson 95% 区间和差值。2026-11-30 的 80 行复核结果在 [p05_t03_interval_verdicts.csv](reports/p05/p05_t03_interval_verdicts.csv)：全样本标记组 35/40、对照组 3/40，剔除证据不足后为 35/40 对 3/14。
+**周区间的人工复核。** 在 `review_intervals.csv` 的 `verdict` 列填 `real_change`、`normal_rhythm`、`data_problem` 或 `insufficient_evidence`，另存后重跑第二个命令并加 `--interval-verdicts <另存的文件>`。报告给出每组结论分布、全样本比例、剔除证据不足后的可判断子集比例、Wilson 95% 区间和差值。2026-11-30 的 80 行复核结果在 [p05_t03_interval_verdicts.csv](reports/p05/p05_t03_interval_verdicts.csv)：全样本标记组 35/40、对照组 3/40，剔除证据不足后为 35/40 对 3/14。复核时分组对复核者隐藏；分组与对照来源键在 [p05_t03_interval_review_key.json](reports/p05/p05_t03_interval_review_key.json)，供事后审计。
 
-**高分 run 的人工复核。** 需要 P05-T01 的全量分数表，加 `--run-scores <P05-T01 批次目录或 run_scores 数据集>` 后另出 `review_runs.csv`，结论取 `real_anomaly`、`normal` 或 `insufficient_evidence`，用 `--run-verdicts` 传回。2026-11-30 的 100 行复核结果在 [p05_t03_run_verdicts.csv](reports/p05/p05_t03_run_verdicts.csv)：高分组 50/50、随机组 11/50 判真实异常；P05-T01 批次路径见[组内取表](#p05-run-scores)。
+**高分 run 的人工复核。** 需要 P05-T01 的全量分数表，加 `--run-scores <P05-T01 批次目录或 run_scores 数据集>` 后另出 `review_runs.csv`，结论取 `real_anomaly`、`normal` 或 `insufficient_evidence`，用 `--run-verdicts` 传回。2026-11-30 的 100 行复核结果在 [p05_t03_run_verdicts.csv](reports/p05/p05_t03_run_verdicts.csv)：高分组 50/50、随机组 11/50 判真实异常；P05-T01 批次路径见[组内取表](#p05-run-scores)。复核时分组与分数对复核者隐藏；分组、分数和原因键在 [p05_t03_run_review_key.json](reports/p05/p05_t03_run_review_key.json)，供事后审计。
 
 **参数选择证据（补充，不修改冻结配置）。** 对 9 个参数的 36 个单参数替代值做扩展合成比较（208 周、每场景 400 个种子、15 个场景），并核对全量面板的调参起点覆盖率；沿用上面的 `P03`。判定只用合成标签与覆盖率，评估窗口只作描述；36 个候选无严格占优，冻结配置保持不变。[报告](reports/p05/p05_t03_parameter_evidence.json) · [口径](technology_stack.md#p05-lifecycle)
 
@@ -271,7 +271,7 @@ PY
 
 ## 系统设计与开发顺序
 
-万明浩交付集群、清洗与分区实验，黄志成主责画像，刘陈昱完成日志覆盖审计、协作画像集群复算并交付 P05-T01。接下来季雨昊做 P04 聚类，张锦稷做 P06 日志指纹与定位；龙启波的 P05 生命周期检测与回测已有代码和本机验证，待复跑确认。P07 比较结构化与联合评分，P08 集成查询演示。run 创建范围为 2025-08-14 至 2026-09-21（UTC），按最终更新计的评分时点延至 2026-10-17。[分工与验收](plan.md) · [课程索引](technology_stack.md#课程资料与查阅路径) · [Git 规则](AGENTS.md)
+万明浩交付集群、清洗与分区实验，黄志成主责画像，刘陈昱完成日志覆盖审计、协作画像集群复算并交付 P05-T01。接下来季雨昊做 P04 聚类，张锦稷做 P06 日志指纹与定位；龙启波的 P05 生命周期检测与回测已复跑，并完成区间与 run 人工复核，待刘陈昱确认。P07 比较结构化与联合评分，P08 集成查询演示。run 创建范围为 2025-08-14 至 2026-09-21（UTC），按最终更新计的评分时点延至 2026-10-17。[分工与验收](plan.md) · [课程索引](technology_stack.md#课程资料与查阅路径) · [Git 规则](AGENTS.md)
 
 ## 课程交付
 

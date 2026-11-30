@@ -1,0 +1,565 @@
+{
+  "review_id": {
+    "I0001": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-31",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0002": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "I0003": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-07",
+      "window_start_week_utc": "2026-08-31"
+    },
+    "I0004": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-06-22",
+      "window_start_week_utc": "2026-05-04"
+    },
+    "I0005": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "I0006": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-27"
+    },
+    "I0007": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-08-24",
+      "window_start_week_utc": "2026-04-20"
+    },
+    "I0008": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-31",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "I0009": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-08-03",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0010": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-27"
+    },
+    "I0011": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-17",
+      "window_start_week_utc": "2026-08-10"
+    },
+    "I0012": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-06-29",
+      "window_start_week_utc": "2026-04-20"
+    },
+    "I0013": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-07-27",
+      "window_start_week_utc": "2026-05-18"
+    },
+    "I0014": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-08-03",
+      "window_start_week_utc": "2026-07-13"
+    },
+    "I0015": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-06-15"
+    },
+    "I0016": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-17",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "I0017": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2025-11-17",
+      "window_start_week_utc": "2025-10-06"
+    },
+    "I0018": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-10",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "I0019": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-05-11"
+    },
+    "I0020": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "I0021": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-03-16",
+      "window_start_week_utc": "2026-03-09"
+    },
+    "I0022": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-31",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "I0023": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-27",
+      "window_start_week_utc": "2026-06-15"
+    },
+    "I0024": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-06-22"
+    },
+    "I0025": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-17"
+    },
+    "I0026": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-06-15",
+      "window_start_week_utc": "2026-04-06"
+    },
+    "I0027": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-10",
+      "window_start_week_utc": "2026-06-22"
+    },
+    "I0028": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-17",
+      "window_start_week_utc": "2026-08-10"
+    },
+    "I0029": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-06-01",
+      "window_start_week_utc": "2026-04-20"
+    },
+    "I0030": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-04-06",
+      "window_start_week_utc": "2026-03-16"
+    },
+    "I0031": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-07",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "I0032": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-05-11",
+      "window_start_week_utc": "2026-03-09"
+    },
+    "I0033": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-07-13",
+      "window_start_week_utc": "2026-04-13"
+    },
+    "I0034": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-06-08"
+    },
+    "I0035": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-06-01",
+      "window_start_week_utc": "2026-05-11"
+    },
+    "I0036": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0037": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-20",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0038": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-08-24",
+      "window_start_week_utc": "2026-07-13"
+    },
+    "I0039": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-17",
+      "window_start_week_utc": "2026-07-27"
+    },
+    "I0040": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-03",
+      "window_start_week_utc": "2026-07-27"
+    },
+    "I0041": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-13",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0042": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-05-25",
+      "window_start_week_utc": "2026-04-13"
+    },
+    "I0043": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-20",
+      "window_start_week_utc": "2026-06-22"
+    },
+    "I0044": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-05-18"
+    },
+    "I0045": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-20",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0046": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-06-22"
+    },
+    "I0047": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-07-13",
+      "window_start_week_utc": "2026-06-22"
+    },
+    "I0048": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-06-01",
+      "window_start_week_utc": "2026-03-02"
+    },
+    "I0049": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-27"
+    },
+    "I0050": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-03-23",
+      "window_start_week_utc": "2026-03-16"
+    },
+    "I0051": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-17",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0052": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0053": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0054": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-13",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "I0055": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "I0056": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-05-25",
+      "window_start_week_utc": "2026-04-27"
+    },
+    "I0057": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-07-06",
+      "window_start_week_utc": "2026-05-25"
+    },
+    "I0058": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-08-03",
+      "window_start_week_utc": "2026-05-11"
+    },
+    "I0059": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-24",
+      "window_start_week_utc": "2026-08-17"
+    },
+    "I0060": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-13"
+    },
+    "I0061": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-09-07"
+    },
+    "I0062": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-09-07"
+    },
+    "I0063": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-06-15"
+    },
+    "I0064": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-06-22"
+    },
+    "I0065": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-03-23",
+      "window_start_week_utc": "2026-03-16"
+    },
+    "I0066": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-05-25",
+      "window_start_week_utc": "2026-05-18"
+    },
+    "I0067": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-17",
+      "window_start_week_utc": "2026-06-22"
+    },
+    "I0068": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-06-01",
+      "window_start_week_utc": "2026-03-02"
+    },
+    "I0069": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-07-20",
+      "window_start_week_utc": "2026-06-08"
+    },
+    "I0070": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-06-15"
+    },
+    "I0071": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-06-15"
+    },
+    "I0072": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "I0073": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-24",
+      "window_start_week_utc": "2026-08-17"
+    },
+    "I0074": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-03-23",
+      "window_start_week_utc": "2025-11-24"
+    },
+    "I0075": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-06-15"
+    },
+    "I0076": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-07-27",
+      "window_start_week_utc": "2026-04-20"
+    },
+    "I0077": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "I0078": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-31",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "I0079": {
+      "control_source": null,
+      "group": "flagged",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-20",
+      "window_start_week_utc": "2026-06-29"
+    },
+    "I0080": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-27"
+    }
+  },
+  "seed": 20261129
+}
