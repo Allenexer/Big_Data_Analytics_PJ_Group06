@@ -361,28 +361,42 @@ class LifecyclePipeline(unittest.TestCase):
                          ("success", "p05-lifecycle-", 2))
         self.assertEqual(prepare(self.root / "p03", self.root / "out")[1], True)
 
-    def test_acceptance_report_takes_precedence_over_the_manifest(self):
+    def test_acceptance_report_cross_checks_the_manifest(self):
         table, path = write_panel(self.root / "p03", PANEL)
-        accepted(path, table, "p03-manifest")
+        accepted(path, table, "p03-accepted")
         report = self.root / "accepted.json"
         report.write_text(json.dumps({
-            "p03_batch": "p03-accepted",
+            "status": "success", "p03_batch": "p03-accepted",
             "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
                                     "sha256": sha256_file(path)}}}))
-        # The report must win even though a manifest with a digest is present.
         fields = prepare(self.root / "p03", self.root / "out", expected_report=report)[2]
         self.assertEqual(fields["upstream"], {"p03_batch": "p03-accepted", "verified": True,
                                               "reference": "accepted.json"})
+        report.write_text(json.dumps({
+            "status": "success", "p03_batch": "p03-other",
+            "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
+                                    "sha256": sha256_file(path)}}}))
+        with self.assertRaisesRegex(ValueError, "batch_id differs"):
+            prepare(self.root / "p03", self.root / "out", expected_report=report)
+        manifest = json.loads((path.parent / "manifest.json").read_text())
+        manifest["status"] = "failed"
+        (path.parent / "manifest.json").write_text(json.dumps(manifest))
+        report.write_text(json.dumps({
+            "status": "success", "p03_batch": "p03-accepted",
+            "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
+                                    "sha256": sha256_file(path)}}}))
+        with self.assertRaisesRegex(ValueError, "manifest is not successful"):
+            prepare(self.root / "p03", self.root / "out", expected_report=report)
 
     def test_manifest_without_a_digest_is_rejected(self):
         table, path = write_panel(self.root / "p03", PANEL, file="nodigest.parquet")
-        manifest = {"batch_id": "p03-unit", "status": "success",
+        manifest = {"batch_id": "p03-accepted", "status": "success",
                     "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size}}}
         (path.parent / "manifest.json").write_text(json.dumps(manifest))
         with self.assertRaisesRegex(ValueError, "no SHA-256"):
             prepare(path, self.root / "out")
         report = self.root / "accepted.json"
-        report.write_text(json.dumps({"p03_batch": "p03-accepted", "outputs": {
+        report.write_text(json.dumps({"status": "success", "p03_batch": "p03-accepted", "outputs": {
             path.name: {"rows": table.num_rows, "bytes": path.stat().st_size, "sha256": sha256_file(path)}}}))
         self.assertEqual(prepare(path, self.root / "out", expected_report=report)[2]["upstream"]["p03_batch"],
                          "p03-accepted")
@@ -393,10 +407,11 @@ class LifecyclePipeline(unittest.TestCase):
                          {"p03_batch": None, "verified": False, "reference": None})
         report = self.root / "accepted.json"
         meta = {"rows": table.num_rows, "bytes": path.stat().st_size, "sha256": sha256_file(path)}
-        report.write_text(json.dumps({"p03_batch": "p03-accepted", "outputs": {path.name: meta}}))
+        report.write_text(json.dumps({"status": "success", "p03_batch": "p03-accepted",
+                                      "outputs": {path.name: meta}}))
         self.assertEqual(prepare(path, self.root / "out", expected_report=report)[2]["upstream"],
                          {"p03_batch": "p03-accepted", "verified": True, "reference": "accepted.json"})
-        report.write_text(json.dumps({"p03_batch": "p03-accepted",
+        report.write_text(json.dumps({"status": "success", "p03_batch": "p03-accepted",
                                       "outputs": {path.name: {**meta, "sha256": "0" * 64}}}))
         with self.assertRaisesRegex(ValueError, "differs from the digest"):
             prepare(path, self.root / "out", expected_report=report)

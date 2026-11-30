@@ -131,41 +131,67 @@ def read_panel(source, count_column="run_count"):
 
 
 def upstream_evidence(source, inventory, expected_report=None):
-    """Tie the panel to the accepted P03 batch by digest.
+    """Cross-check the panel against the P03 batch manifest and the accepted report.
 
-    An explicit acceptance report takes precedence over a manifest in the batch
-    directory: the P03 manifest records rows and bytes only, while the SHA-256 lives
-    in the acceptance report. A manifest without a digest is rejected rather than
-    ignored.
+    The manifest records status, batch id, rows and bytes. The acceptance report
+    records the SHA-256 (and may repeat rows and bytes). When both exist they must
+    agree; when only a manifest exists it must carry a digest, and when only a
+    report is available it must be successful and carry the digest.
     """
     folder = Path(source).resolve()
     folder = folder if folder.is_dir() else folder.parent
+    manifest_path = folder / "manifest.json"
+    manifest = None
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    report_path = None
+    report = None
     if expected_report is not None:
-        reference = Path(expected_report).resolve()
-        if not reference.is_file():
-            raise ValueError(f"Expected P03 acceptance report not found: {reference}")
-    else:
-        reference = folder / "manifest.json"
-        if not reference.is_file():
-            return {"p03_batch": None, "verified": False, "reference": None}
-    document = json.loads(reference.read_text(encoding="utf-8"))
-    if reference.name == "manifest.json" and document.get("status") != "success":
-        raise ValueError("P03 batch is not a successful batch")
-    outputs = document.get("outputs")
-    if not isinstance(outputs, dict):
-        raise ValueError(f"{reference.name} records no outputs")
+        report_path = Path(expected_report).resolve()
+        if not report_path.is_file():
+            raise ValueError(f"Expected P03 acceptance report not found: {report_path}")
+        report = json.loads(report_path.read_text(encoding="utf-8"))
     name = inventory[0]["path"]
-    if name not in outputs:
-        raise ValueError(f"{reference.name} records no digest for {name}")
-    recorded = outputs[name]
-    if "sha256" not in recorded:
-        raise ValueError(f"{reference.name} records no SHA-256; pass the accepted P03 report with --expect-p03")
-    if recorded["sha256"] != inventory[0]["sha256"] or recorded["bytes"] != inventory[0]["bytes"]:
-        raise ValueError(f"{name} differs from the digest recorded in {reference.name}")
-    batch = document.get("p03_batch") or document.get("batch_id")
-    if not batch:
-        raise ValueError(f"{reference.name} records no P03 batch id")
-    return {"p03_batch": batch, "verified": True, "reference": reference.name}
+    if manifest is not None:
+        if manifest.get("status") != "success":
+            raise ValueError("P03 batch manifest is not successful")
+        if name not in manifest.get("outputs", {}):
+            raise ValueError(f"P03 manifest records no digest for {name}")
+    if report is not None:
+        if report.get("status") != "success":
+            raise ValueError("P03 acceptance report is not successful")
+        recorded = report.get("outputs", {}).get(name)
+        if recorded is None:
+            raise ValueError(f"P03 acceptance report records no digest for {name}")
+        if "sha256" not in recorded:
+            raise ValueError("P03 acceptance report records no SHA-256")
+        if recorded["sha256"] != inventory[0]["sha256"] or recorded["bytes"] != inventory[0]["bytes"]:
+            raise ValueError(f"{name} differs from the digest recorded in {report_path.name}")
+        batch = report.get("p03_batch")
+        if not batch:
+            raise ValueError("P03 acceptance report records no p03_batch")
+        reference = report_path.name
+    elif manifest is not None:
+        recorded = manifest["outputs"][name]
+        if "sha256" not in recorded:
+            raise ValueError("P03 manifest records no SHA-256; pass the accepted P03 report with --expect-p03")
+        if recorded["sha256"] != inventory[0]["sha256"] or recorded["bytes"] != inventory[0]["bytes"]:
+            raise ValueError(f"{name} differs from the digest recorded in manifest.json")
+        batch = manifest.get("batch_id")
+        if not batch:
+            raise ValueError("P03 manifest records no batch_id")
+        reference = "manifest.json"
+    else:
+        return {"p03_batch": None, "verified": False, "reference": None}
+    if report is not None and manifest is not None:
+        if manifest.get("batch_id") != batch:
+            raise ValueError("P03 manifest batch_id differs from the acceptance report p03_batch")
+        shared = manifest["outputs"][name]
+        if "rows" not in shared or "bytes" not in shared:
+            raise ValueError("P03 manifest lacks rows or bytes for the weekly panel")
+        if shared["rows"] != recorded["rows"] or shared["bytes"] != recorded["bytes"]:
+            raise ValueError("P03 manifest rows or bytes differ from the acceptance report")
+    return {"p03_batch": batch, "verified": True, "reference": reference}
 
 
 def intervals_to_table(found):

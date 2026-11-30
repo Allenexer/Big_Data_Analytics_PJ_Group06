@@ -18,7 +18,7 @@
     "status": "checked",
     "workflows_with_prior_runs": 7161
   },
-  "batch_id": "p05-backtest-c3ab174045d8936f59d3e4df75811ade6f6872dd7c577320872bb60c192d275b",
+  "batch_id": "p05-backtest-b5f40e7fe24e387e4c44ec6e8b10e23853879d665cd5313bf590739e66825daf",
   "checks": [
     {
       "detail": {
@@ -78,21 +78,21 @@
     },
     {
       "detail": {
-        "controls": 37,
+        "controls": 31,
         "unavailable": {
           "burst": 2,
-          "dormancy": 1
+          "dormancy": 14
         }
       },
-      "name": "control_windows_overlap_evaluation",
+      "name": "control_windows_inside_evaluation",
       "ok": true
     }
   ],
   "code_sha256": {
-    "backtest.py": "fee0e033009a2b2aaa5706d8c045403304ba762e4a1f6890301d38b1e7afd209",
+    "backtest.py": "fab818a608b6b0a045e6a4a04bc5a1529a5e53207f9b09e1543e98368fb3cdc6",
     "lifecycle.py": "955dcaabebe52c28d5f1ccf75a183f429ebc24258d4d3d3ac7ed47f5e6ff3d0c",
     "lifecycle_benchmark.py": "f7ea8b2d268c0448c0ca704d6c8563ff23c6daa8a6ab593be5cfaeb4bfccaa02",
-    "lifecycle_pipeline.py": "a2cf0d67fefd3f874639e4cd66ff7824e81f1e50900d806ea7c32ff3d0eec0db"
+    "lifecycle_pipeline.py": "580095f9ae3cbfd4a4423ee9ef58d6b1304d33a40c4c90502088db0340f60b9d"
   },
   "config": {
     "baseline_active_weeks": 12,
@@ -214,7 +214,7 @@
     "verdicts": {
       "intervals": {
         "file": "p05_t03_interval_verdicts.csv",
-        "sha256": "2a1a76d200aecf9a3adca7b905d609dc19b9fda5f7277a4eacffd7e7c6a9332b"
+        "sha256": "c1d44d371d2fe00f951706f31a33e4aee998e7dc75efff9dfec30f901d86a734"
       },
       "runs": {
         "file": "p05_t03_run_verdicts.csv",
@@ -264,49 +264,49 @@
   },
   "review": {
     "control_source": {
-      "other_workflow": 5,
-      "same_workflow": 11
+      "other_workflow": 10,
+      "same_workflow": 10
     },
     "control_unavailable": {
       "burst": 2,
-      "dormancy": 1
+      "dormancy": 14
     },
     "intervals": {
       "control": {
         "counts": {
-          "insufficient_evidence": 20,
-          "normal_rhythm": 11,
-          "real_change": 6
+          "insufficient_evidence": 15,
+          "normal_rhythm": 9,
+          "real_change": 7
         },
         "judgeable": {
-          "positive": 6,
-          "reviewed": 17,
-          "share": 0.3529,
+          "positive": 7,
+          "reviewed": 16,
+          "share": 0.4375,
           "wilson_95": [
-            0.1731,
-            0.587
+            0.231,
+            0.6682
           ]
         },
-        "positive": 6,
-        "reviewed": 37,
-        "sampled": 37,
-        "share": 0.1622,
+        "positive": 7,
+        "reviewed": 31,
+        "sampled": 31,
+        "share": 0.2258,
         "wilson_95": [
-          0.0765,
-          0.3114
+          0.1139,
+          0.3981
         ]
       },
       "control_by_source": {
         "other_workflow": {
           "positive": 1,
-          "reviewed": 16
+          "reviewed": 13
         },
         "same_workflow": {
-          "positive": 5,
-          "reviewed": 21
+          "positive": 6,
+          "reviewed": 18
         }
       },
-      "difference": 0.7128,
+      "difference": 0.6492,
       "flagged": {
         "counts": {
           "normal_rhythm": 5,
@@ -330,17 +330,17 @@
           0.9454
         ]
       },
-      "judgeable_difference": 0.5221,
+      "judgeable_difference": 0.4375,
       "status": "reviewed"
     },
     "per_type": 20,
     "pinned_kept": {
-      "burst": 32,
-      "dormancy": 32
+      "burst": 30,
+      "dormancy": 23
     },
     "pinned_replaced": {
-      "burst": 8,
-      "dormancy": 8
+      "burst": 10,
+      "dormancy": 17
     },
     "population_by_type": {
       "burst": 339,
@@ -1455,7 +1455,7 @@
     }
   },
   "upstream": {
-    "lifecycle_batch": "p05-lifecycle-9305ad861d2defe04983b0b1dafa7fffb8e20a90c6eaf4a6692c2bf6baa6624a",
+    "lifecycle_batch": "p05-lifecycle-c8d5f68ddb459a765fa867d3565e8860e009d0c8fee1cd84115676dfba4a53ce",
     "p03_batch": "p03-76f186f28bf8fb2208a4b1af2faab4df8011073df778eab7bd3f995dee9063b2",
     "verified": true
   },

@@ -314,9 +314,9 @@ def control_window(rows, detected, length, rng, first=None, last=None):
             continue
         if any(begin <= last_day and first_day <= end for begin, end in detected):
             continue
-        if first is not None and last_day < first:
+        if first is not None and first_day < first:
             continue
-        if last is not None and first_day > last:
+        if last is not None and last_day > last:
             continue
         candidates.append(first_day)
     return rng.choice(candidates) if candidates else None
@@ -430,7 +430,7 @@ def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE,
         elif item["group"] == "control":
             end = week_number(date.fromisoformat(item["window_end_week_utc"]))
             start = week_number(date.fromisoformat(item["window_start_week_utc"]))
-            if end >= first and start <= last:
+            if start >= first and end <= last:
                 pinned_by_kind[item["type"]]["control"].append(item)
             else:
                 pinned_replaced[item["type"]] += 1
@@ -448,7 +448,7 @@ def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE,
 
     for kind in ALARM_TYPES:
         flagged = pinned_by_kind[kind]["flagged"][:per_type]
-        controls = pinned_by_kind[kind]["control"][:per_type]
+        control_items = pinned_by_kind[kind]["control"]
         extra_flagged = []
         if len(flagged) < per_type:
             pool = [item for item in population if item[2]["interval_type"] == kind
@@ -470,6 +470,12 @@ def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE,
                      "type": kind, "control_source": None, "verdict": ""}
             if append_entry(entry):
                 lengths.append((repo, workflow, row["length"]))
+        allowed_lengths = {length for _, _, length in lengths}
+        controls = [item for item in control_items
+                    if (week_number(date.fromisoformat(item["window_end_week_utc"]))
+                        - week_number(date.fromisoformat(item["window_start_week_utc"])) + 1) in allowed_lengths]
+        pinned_replaced[kind] += len(control_items) - len(controls)
+        controls = controls[:per_type]
         if pinned is not None:
             for item in controls:
                 if append_entry(build(item, "control", item.get("control_source"))):
@@ -751,8 +757,8 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
                        for name, path in (("intervals", interval_verdicts), ("runs", run_verdicts))}
     control_rows = [entry for entry in entries if entry["group"] == "control"]
     control_bounds_ok = all(
-        week_number(date.fromisoformat(entry["window_end_week_utc"])) >= first
-        and week_number(date.fromisoformat(entry["window_start_week_utc"])) <= last
+        week_number(date.fromisoformat(entry["window_start_week_utc"])) >= first
+        and week_number(date.fromisoformat(entry["window_end_week_utc"])) <= last
         for entry in control_rows)
     checks = [
         {"name": "evaluation_window_inside_the_panel", "ok": stops["evaluation"] > last,
@@ -767,7 +773,7 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
         {"name": "asof_prior_runs_agree_with_weeks", "ok": asof["mismatches"] in (None, 0),
          "detail": {"status": asof["status"], "workflows": asof.get("workflows_with_prior_runs"),
                     "mismatches": asof["mismatches"]}},
-        {"name": "control_windows_overlap_evaluation", "ok": control_bounds_ok,
+        {"name": "control_windows_inside_evaluation", "ok": control_bounds_ok,
          "detail": {"controls": len(control_rows),
                     "unavailable": sampling.get("control_unavailable", {})}},
     ]

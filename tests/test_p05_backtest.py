@@ -282,13 +282,14 @@ class Backtest(unittest.TestCase):
         self.assertEqual(sorted(summary["population_by_type"]), ["burst", "dormancy"])
         flagged = [entry for entry in entries if entry["group"] == "flagged"]
         self.assertEqual(len(flagged), min(16, sum(min(8, count) for count in summary["population_by_type"].values())))
-        self.assertEqual(summary["control_unavailable"], {})
+        self.assertTrue(all(kind in ("dormancy", "burst") for kind in summary["control_unavailable"]))
+        self.assertGreaterEqual(sum(entry["type"] == "burst" for entry in entries if entry["group"] == "control"), 1)
         for control in (entry for entry in entries if entry["group"] == "control"):
             self.assertIn(control["control_source"], ("same_workflow", "other_workflow"))
             start_week = week_number(date.fromisoformat(control["window_start_week_utc"]))
             end_week = week_number(date.fromisoformat(control["window_end_week_utc"]))
-            self.assertGreaterEqual(end_week, first)
-            self.assertLessEqual(start_week, last)
+            self.assertGreaterEqual(start_week, first)
+            self.assertLessEqual(end_week, last)
             rows = groups[control["repo_id"], control["workflow_path"]]
             begin = start_week - rows[0][0]
             window = rows[begin:begin + control["length_weeks"]]
@@ -301,6 +302,9 @@ class Backtest(unittest.TestCase):
     def test_control_window_rejects_out_of_period_and_pinned_verdicts_survive(self):
         early = [(BASE + week, "complete", 1) for week in range(10)]
         self.assertIsNone(backtest.control_window(early, [], 4, random.Random(1),
+                                                  first=EVALUATION, last=BASE + 57))
+        straddle = [(BASE + week, "complete", 1) for week in range(40, 49)]
+        self.assertIsNone(backtest.control_window(straddle, [], 8, random.Random(1),
                                                   first=EVALUATION, last=BASE + 57))
         workflows = synthetic_panel()
         p03 = write_panel(self.root / "p3", workflows)
