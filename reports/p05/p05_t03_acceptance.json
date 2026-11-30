@@ -1,0 +1,1443 @@
+{
+  "alarms_per_window": {
+    "baseline.burst": 101,
+    "baseline.dormancy": 100,
+    "baseline.recovery": 31,
+    "evaluation.burst": 339,
+    "evaluation.dormancy": 1095,
+    "evaluation.recovery": 127,
+    "partial_week.recovery": 2,
+    "tuning.burst": 154,
+    "tuning.dormancy": 1320,
+    "tuning.recovery": 42
+  },
+  "asof": {
+    "cutoff_id": "2026-06-29",
+    "mismatches": 0,
+    "sha256": "a63224e044e9d5527be4df306eef5505b72fd4f0ededd738c93b0c7f8a9ab733",
+    "status": "checked",
+    "workflows_with_prior_runs": 7161
+  },
+  "batch_id": "p05-backtest-abc5f2264e544e56331cbaa66f16a347b1fe047f6e81b1471856ae55b7e25c29",
+  "checks": [
+    {
+      "detail": {
+        "windows": {
+          "baseline": [
+            "2025-08-11",
+            "2026-03-30"
+          ],
+          "evaluation": [
+            "2026-06-29",
+            "2026-09-21"
+          ],
+          "tuning": [
+            "2026-03-30",
+            "2026-06-29"
+          ]
+        }
+      },
+      "name": "evaluation_window_inside_the_panel",
+      "ok": true
+    },
+    {
+      "detail": {
+        "reason": "no configuration in the grid meets both targets; prior configuration kept"
+      },
+      "name": "tuning_keeps_frozen_config",
+      "ok": true
+    },
+    {
+      "detail": {
+        "alarms": {
+          "burst": 339,
+          "dormancy": 1095,
+          "recovery": 127
+        },
+        "mismatches": 0
+      },
+      "name": "week_by_week_replay",
+      "ok": true
+    },
+    {
+      "detail": {
+        "2026-03-30": 0,
+        "2026-06-29": 0
+      },
+      "name": "data_cut_at_window_ends",
+      "ok": true
+    },
+    {
+      "detail": {
+        "mismatches": 0,
+        "status": "checked",
+        "workflows": 7161
+      },
+      "name": "asof_prior_runs_agree_with_weeks",
+      "ok": true
+    }
+  ],
+  "code_sha256": {
+    "backtest.py": "186f8673ca124fab226b0d7dac57125c8d9044b61f2df5391b7c4a514d542251",
+    "lifecycle.py": "955dcaabebe52c28d5f1ccf75a183f429ebc24258d4d3d3ac7ed47f5e6ff3d0c",
+    "lifecycle_benchmark.py": "f7ea8b2d268c0448c0ca704d6c8563ff23c6daa8a6ab593be5cfaeb4bfccaa02",
+    "lifecycle_pipeline.py": "4833088f2c4f847d48a6d9ad16f1b0fe214aebefdc02863f6ff204d5e9ea8fd0"
+  },
+  "config": {
+    "baseline_active_weeks": 12,
+    "gap_factor": 1.5,
+    "gap_percentile": 0.95,
+    "l_min_weeks": 4,
+    "min_active_weeks": 4,
+    "min_burst_weeks": 2,
+    "min_count": 5,
+    "min_history_weeks": 4,
+    "z": 3.0
+  },
+  "config_sha256": "0016cd2f175c7bacbeb68ff20d583140a0b8f695f66c7546664572345a8085ae",
+  "data_cut_checks": [
+    {
+      "alarms_before_cutoff": 232,
+      "cutoff_week_utc": "2026-03-30",
+      "mismatches": 0,
+      "open_alarms_at_cutoff": 89,
+      "open_alarms_closed_later": 29
+    },
+    {
+      "alarms_before_cutoff": 1748,
+      "cutoff_week_utc": "2026-06-29",
+      "mismatches": 0,
+      "open_alarms_at_cutoff": 1408,
+      "open_alarms_closed_later": 114
+    }
+  ],
+  "environment": {
+    "numpy": "1.26.3",
+    "platform": "Windows-11-10.0.22621-SP0",
+    "pyarrow": "25.0.1",
+    "python": "3.12.10"
+  },
+  "evaluation_round": 1,
+  "evaluation_window": {
+    "alarms": {
+      "burst": 339,
+      "dormancy": 1095,
+      "recovery": 127
+    },
+    "burst": {
+      "boundaries": {
+        "closed": 260,
+        "right_censored": 79
+      },
+      "delay_weeks": {
+        "max": 1,
+        "mean": 1.0,
+        "median": 1,
+        "n": 339,
+        "p90": 1
+      },
+      "peak_run_count": {
+        "max": 13491,
+        "mean": 582.8555,
+        "median": 117,
+        "n": 339,
+        "p90": 977
+      }
+    },
+    "dormancy": {
+      "boundaries": {
+        "closed": 75,
+        "right_censored": 1020
+      },
+      "censored_length_weeks_lower_bound": {
+        "max": 20,
+        "mean": 10.1578,
+        "median": 11,
+        "n": 1020,
+        "p90": 15
+      },
+      "closed_length_weeks": {
+        "max": 16,
+        "mean": 7.0533,
+        "median": 6,
+        "n": 75,
+        "p90": 12
+      },
+      "delay_weeks": {
+        "max": 19,
+        "mean": 3.4813,
+        "median": 3,
+        "n": 1095,
+        "p90": 4
+      }
+    }
+  },
+  "inputs": {
+    "lifecycle_intervals": {
+      "bytes": 148788,
+      "rows": 11044
+    },
+    "run_scores": {
+      "manifest": {
+        "p02_batch": "app-20261125190005-0027_8644c332",
+        "rows": 4112526,
+        "scorer_sha256": "b9431a1d00ea5ac6aea7e14eeaffb17749e3794ea8c761298fe5c6f538315d41"
+      },
+      "parquet_files": 24,
+      "sha256": "4bef2723fc12419297292a3a1bc7fd38cee252acdfdbfcf5a5b659f24db7050d"
+    },
+    "verdicts": {
+      "intervals": {
+        "file": "p05_t03_interval_verdicts.csv",
+        "sha256": "d30a834b66bc406a1949164268b5878ff3fc006e3081f57bfba3c72f53ef0020"
+      },
+      "runs": {
+        "file": "p05_t03_run_verdicts.csv",
+        "sha256": "4c905f63a0a9826d484e01ecf44e0c1eab1bc6d066baf27d1942502e81bc321f"
+      }
+    },
+    "workflow_asof": {
+      "path": "workflow_asof.parquet",
+      "sha256": "a63224e044e9d5527be4df306eef5505b72fd4f0ededd738c93b0c7f8a9ab733"
+    },
+    "workflow_week": {
+      "bytes": 1344941,
+      "path": "workflow_week.parquet",
+      "sha256": "d431066918d0455f1aaa8fb0a38d1c5337fbfe6dede79f4b096675f8af9de9a4"
+    }
+  },
+  "low_support": {
+    "at_evaluation_start": {
+      "insufficient_active": 2024,
+      "insufficient_history": 969,
+      "no_history": 4235,
+      "supported": 4168,
+      "week_utc": "2026-06-29",
+      "workflows": 11396
+    },
+    "silences_started_in_window": {
+      "below_threshold": 1178,
+      "detected": 765,
+      "low_support": 2017
+    },
+    "silences_started_in_window_share": {
+      "below_threshold": 0.2975,
+      "detected": 0.1932,
+      "low_support": 0.5093
+    }
+  },
+  "replay": {
+    "alarms": {
+      "burst": 339,
+      "dormancy": 1095,
+      "recovery": 127
+    },
+    "first_week_utc": "2026-06-29",
+    "last_week_utc": "2026-09-14",
+    "mismatches": 0,
+    "weeks": 12
+  },
+  "review": {
+    "control_source": {
+      "other_workflow": 14,
+      "same_workflow": 26
+    },
+    "control_unavailable": {},
+    "intervals": {
+      "control": {
+        "counts": {
+          "insufficient_evidence": 26,
+          "normal_rhythm": 11,
+          "real_change": 3
+        },
+        "judgeable": {
+          "positive": 3,
+          "reviewed": 14,
+          "share": 0.2143,
+          "wilson_95": [
+            0.0757,
+            0.4759
+          ]
+        },
+        "positive": 3,
+        "reviewed": 40,
+        "sampled": 40,
+        "share": 0.075,
+        "wilson_95": [
+          0.0258,
+          0.1986
+        ]
+      },
+      "control_by_source": {
+        "other_workflow": {
+          "positive": 1,
+          "reviewed": 14
+        },
+        "same_workflow": {
+          "positive": 2,
+          "reviewed": 26
+        }
+      },
+      "difference": 0.8,
+      "flagged": {
+        "counts": {
+          "normal_rhythm": 5,
+          "real_change": 35
+        },
+        "judgeable": {
+          "positive": 35,
+          "reviewed": 40,
+          "share": 0.875,
+          "wilson_95": [
+            0.7389,
+            0.9454
+          ]
+        },
+        "positive": 35,
+        "reviewed": 40,
+        "sampled": 40,
+        "share": 0.875,
+        "wilson_95": [
+          0.7389,
+          0.9454
+        ]
+      },
+      "judgeable_difference": 0.6607,
+      "status": "reviewed"
+    },
+    "per_type": 20,
+    "population_by_type": {
+      "burst": 339,
+      "dormancy": 1095
+    },
+    "runs": {
+      "difference": 0.78,
+      "high_score": {
+        "counts": {
+          "real_anomaly": 50
+        },
+        "judgeable": {
+          "positive": 50,
+          "reviewed": 50,
+          "share": 1.0,
+          "wilson_95": [
+            0.9286,
+            1.0
+          ]
+        },
+        "positive": 50,
+        "reviewed": 50,
+        "sampled": 50,
+        "share": 1.0,
+        "wilson_95": [
+          0.9286,
+          1.0
+        ]
+      },
+      "judgeable_difference": 0.78,
+      "random": {
+        "counts": {
+          "normal": 39,
+          "real_anomaly": 11
+        },
+        "judgeable": {
+          "positive": 11,
+          "reviewed": 50,
+          "share": 0.22,
+          "wilson_95": [
+            0.1275,
+            0.3524
+          ]
+        },
+        "positive": 11,
+        "reviewed": 50,
+        "sampled": 50,
+        "share": 0.22,
+        "wilson_95": [
+          0.1275,
+          0.3524
+        ]
+      },
+      "scored_runs_in_window": 801897,
+      "status": "reviewed"
+    }
+  },
+  "review_sizes": {
+    "intervals_per_type": 20,
+    "runs": 50
+  },
+  "seed": 20261129,
+  "sensitivity": [
+    {
+      "alarm_jaccard": 1.0,
+      "alarms": {
+        "burst": 339,
+        "dormancy": 1095,
+        "recovery": 127
+      },
+      "alarms_shared_with_frozen": 1561,
+      "changes": {},
+      "label": "prior",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 79,
+        "dormancy": 1020
+      }
+    },
+    {
+      "alarm_jaccard": 0.8385,
+      "alarms": {
+        "burst": 339,
+        "dormancy": 1183,
+        "recovery": 162
+      },
+      "alarms_shared_with_frozen": 1480,
+      "changes": {
+        "l_min_weeks": 3
+      },
+      "label": "l_min_weeks=3",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 79,
+        "dormancy": 1087
+      }
+    },
+    {
+      "alarm_jaccard": 0.8439,
+      "alarms": {
+        "burst": 339,
+        "dormancy": 1160,
+        "recovery": 106
+      },
+      "alarms_shared_with_frozen": 1449,
+      "changes": {
+        "l_min_weeks": 5
+      },
+      "label": "l_min_weeks=5",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 79,
+        "dormancy": 1102
+      }
+    },
+    {
+      "alarm_jaccard": 0.7674,
+      "alarms": {
+        "burst": 339,
+        "dormancy": 1122,
+        "recovery": 94
+      },
+      "alarms_shared_with_frozen": 1353,
+      "changes": {
+        "l_min_weeks": 6
+      },
+      "label": "l_min_weeks=6",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 79,
+        "dormancy": 1075
+      }
+    },
+    {
+      "alarm_jaccard": 0.9312,
+      "alarms": {
+        "burst": 339,
+        "dormancy": 1137,
+        "recovery": 161
+      },
+      "alarms_shared_with_frozen": 1542,
+      "changes": {
+        "gap_factor": 1.0
+      },
+      "label": "gap_factor=1.0",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 79,
+        "dormancy": 1043
+      }
+    },
+    {
+      "alarm_jaccard": 0.9786,
+      "alarms": {
+        "burst": 339,
+        "dormancy": 1109,
+        "recovery": 135
+      },
+      "alarms_shared_with_frozen": 1555,
+      "changes": {
+        "gap_factor": 1.25
+      },
+      "label": "gap_factor=1.25",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 79,
+        "dormancy": 1032
+      }
+    },
+    {
+      "alarm_jaccard": 0.9524,
+      "alarms": {
+        "burst": 339,
+        "dormancy": 1061,
+        "recovery": 116
+      },
+      "alarms_shared_with_frozen": 1501,
+      "changes": {
+        "gap_factor": 2.0
+      },
+      "label": "gap_factor=2.0",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 79,
+        "dormancy": 992
+      }
+    },
+    {
+      "alarm_jaccard": 0.9388,
+      "alarms": {
+        "burst": 387,
+        "dormancy": 1095,
+        "recovery": 127
+      },
+      "alarms_shared_with_frozen": 1535,
+      "changes": {
+        "z": 2.5
+      },
+      "label": "z=2.5",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 97,
+        "dormancy": 1020
+      }
+    },
+    {
+      "alarm_jaccard": 0.9583,
+      "alarms": {
+        "burst": 315,
+        "dormancy": 1095,
+        "recovery": 127
+      },
+      "alarms_shared_with_frozen": 1516,
+      "changes": {
+        "z": 3.5
+      },
+      "label": "z=3.5",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 71,
+        "dormancy": 1020
+      }
+    },
+    {
+      "alarm_jaccard": 0.9217,
+      "alarms": {
+        "burst": 284,
+        "dormancy": 1095,
+        "recovery": 127
+      },
+      "alarms_shared_with_frozen": 1471,
+      "changes": {
+        "z": 4.0
+      },
+      "label": "z=4.0",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 67,
+        "dormancy": 1020
+      }
+    },
+    {
+      "alarm_jaccard": 1.0,
+      "alarms": {
+        "burst": 339,
+        "dormancy": 1095,
+        "recovery": 127
+      },
+      "alarms_shared_with_frozen": 1561,
+      "changes": {
+        "min_count": 3
+      },
+      "label": "min_count=3",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 79,
+        "dormancy": 1020
+      }
+    },
+    {
+      "alarm_jaccard": 0.9942,
+      "alarms": {
+        "burst": 334,
+        "dormancy": 1095,
+        "recovery": 127
+      },
+      "alarms_shared_with_frozen": 1554,
+      "changes": {
+        "min_count": 8
+      },
+      "label": "min_count=8",
+      "silences_low_support": 4951,
+      "still_open": {
+        "burst": 79,
+        "dormancy": 1020
+      }
+    },
+    {
+      "alarm_jaccard": 0.8678,
+      "alarms": {
+        "burst": 290,
+        "dormancy": 1001,
+        "recovery": 116
+      },
+      "alarms_shared_with_frozen": 1379,
+      "changes": {
+        "min_history_weeks": 6
+      },
+      "label": "min_history_weeks=6",
+      "silences_low_support": 5482,
+      "still_open": {
+        "burst": 75,
+        "dormancy": 933
+      }
+    },
+    {
+      "alarm_jaccard": 0.8033,
+      "alarms": {
+        "burst": 249,
+        "dormancy": 939,
+        "recovery": 102
+      },
+      "alarms_shared_with_frozen": 1270,
+      "changes": {
+        "min_history_weeks": 8
+      },
+      "label": "min_history_weeks=8",
+      "silences_low_support": 5941,
+      "still_open": {
+        "burst": 66,
+        "dormancy": 879
+      }
+    },
+    {
+      "alarm_jaccard": 0.489,
+      "alarms": {
+        "burst": 190,
+        "dormancy": 552,
+        "recovery": 66
+      },
+      "alarms_shared_with_frozen": 778,
+      "changes": {
+        "min_history_weeks": 12
+      },
+      "label": "min_history_weeks=12",
+      "silences_low_support": 7550,
+      "still_open": {
+        "burst": 50,
+        "dormancy": 514
+      }
+    },
+    {
+      "alarm_jaccard": 0.7739,
+      "alarms": {
+        "burst": 258,
+        "dormancy": 1038,
+        "recovery": 155
+      },
+      "alarms_shared_with_frozen": 1314,
+      "changes": {},
+      "label": "count_column=effective_runs",
+      "silences_low_support": 5763,
+      "still_open": {
+        "burst": 61,
+        "dormancy": 958
+      }
+    }
+  ],
+  "status": "success",
+  "synthetic": {
+    "burst": {
+      "delay_weeks": {
+        "max": 6,
+        "mean": 1.8511,
+        "median": 1,
+        "n": 94,
+        "p90": 4
+      },
+      "fragments": 16,
+      "matched": 94,
+      "mean_iou": 0.4495,
+      "recall": 0.94,
+      "truth_intervals": 100
+    },
+    "dormancy_onset": {
+      "delay_weeks": {
+        "max": 3,
+        "mean": 3.0,
+        "median": 3,
+        "n": 200,
+        "p90": 3
+      },
+      "fragments": 0,
+      "matched": 200,
+      "mean_iou": 1.0,
+      "recall": 1.0,
+      "scenarios": [
+        "dormancy",
+        "dormancy_censored"
+      ],
+      "truth_intervals": 200
+    },
+    "recovery": {
+      "delay_weeks": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0,
+        "n": 100,
+        "p90": 0
+      },
+      "matched": 100,
+      "mean_iou": 1.0,
+      "recall": 1.0,
+      "truth_intervals": 100
+    },
+    "scenarios": {
+      "burst": {
+        "delay_weeks": {
+          "burst": {
+            "max": 6,
+            "mean": 1.8511,
+            "median": 1,
+            "n": 94,
+            "p90": 4
+          }
+        },
+        "false_alarms": 2,
+        "fragments": 16,
+        "intervals_by_status": {
+          "burst.detected": 110,
+          "burst.spike": 99,
+          "dormancy.below_threshold": 1116,
+          "dormancy.detected": 2,
+          "dormancy.low_support": 54,
+          "recovery.detected": 2
+        },
+        "matched": 94,
+        "miss_reasons": {
+          "spike": 6
+        },
+        "missed": 6,
+        "recall": 0.94,
+        "truth_intervals": 100
+      },
+      "dormancy": {
+        "delay_weeks": {
+          "dormancy": {
+            "max": 3,
+            "mean": 3.0,
+            "median": 3,
+            "n": 100,
+            "p90": 3
+          },
+          "recovery": {
+            "max": 0,
+            "mean": 0.0,
+            "median": 0,
+            "n": 100,
+            "p90": 0
+          }
+        },
+        "false_alarms": 1,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 1,
+          "burst.spike": 62,
+          "dormancy.below_threshold": 128,
+          "dormancy.detected": 100,
+          "dormancy.low_support": 10,
+          "recovery.detected": 100
+        },
+        "matched": 200,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": 1.0,
+        "truth_intervals": 200
+      },
+      "dormancy_censored": {
+        "delay_weeks": {
+          "dormancy": {
+            "max": 3,
+            "mean": 3.0,
+            "median": 3,
+            "n": 100,
+            "p90": 3
+          }
+        },
+        "false_alarms": 1,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 1,
+          "burst.spike": 46,
+          "dormancy.below_threshold": 113,
+          "dormancy.detected": 100,
+          "dormancy.low_support": 4
+        },
+        "matched": 100,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": 1.0,
+        "truth_intervals": 100
+      },
+      "dormancy_early": {
+        "delay_weeks": {
+          "dormancy": {
+            "max": 3,
+            "mean": 3.0,
+            "median": 3,
+            "n": 90,
+            "p90": 3
+          },
+          "recovery": {
+            "max": 0,
+            "mean": 0.0,
+            "median": 0,
+            "n": 90,
+            "p90": 0
+          }
+        },
+        "false_alarms": 1,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 1,
+          "burst.spike": 71,
+          "dormancy.below_threshold": 145,
+          "dormancy.detected": 90,
+          "dormancy.low_support": 18,
+          "recovery.detected": 90
+        },
+        "matched": 180,
+        "miss_reasons": {
+          "low_support": 10,
+          "undetected": 10
+        },
+        "missed": 20,
+        "recall": 0.9,
+        "truth_intervals": 200
+      },
+      "dormancy_truncated": {
+        "delay_weeks": {
+          "dormancy": {
+            "max": 3,
+            "mean": 3.0,
+            "median": 3,
+            "n": 1,
+            "p90": 3
+          }
+        },
+        "false_alarms": 0,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.spike": 80,
+          "dormancy.below_threshold": 274,
+          "dormancy.detected": 1,
+          "dormancy.low_support": 6
+        },
+        "matched": 1,
+        "miss_reasons": {
+          "below_threshold": 99
+        },
+        "missed": 99,
+        "recall": 0.01,
+        "truth_intervals": 100
+      },
+      "monthly": {
+        "delay_weeks": {},
+        "false_alarms": 0,
+        "fragments": 0,
+        "intervals_by_status": {
+          "dormancy.below_threshold": 2326,
+          "dormancy.low_support": 300
+        },
+        "matched": 0,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": null,
+        "truth_intervals": 0
+      },
+      "noisy": {
+        "delay_weeks": {},
+        "false_alarms": 152,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 127,
+          "burst.spike": 915,
+          "dormancy.below_threshold": 2145,
+          "dormancy.detected": 25,
+          "dormancy.low_support": 123,
+          "recovery.detected": 25
+        },
+        "matched": 0,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": null,
+        "truth_intervals": 0
+      },
+      "stable_dense": {
+        "delay_weeks": {},
+        "false_alarms": 1,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 1,
+          "burst.spike": 75,
+          "dormancy.below_threshold": 72,
+          "dormancy.low_support": 3
+        },
+        "matched": 0,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": null,
+        "truth_intervals": 0
+      },
+      "stable_sparse": {
+        "delay_weeks": {},
+        "false_alarms": 64,
+        "fragments": 0,
+        "intervals_by_status": {
+          "dormancy.below_threshold": 2211,
+          "dormancy.detected": 64,
+          "dormancy.low_support": 262,
+          "recovery.detected": 63
+        },
+        "matched": 0,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": null,
+        "truth_intervals": 0
+      }
+    },
+    "series_per_scenario": 100,
+    "stable": {
+      "by_type": {
+        "burst": 128,
+        "dormancy": 89
+      },
+      "false_alarms": 217,
+      "false_alarms_per_workflow_year": 0.27125,
+      "scenarios": [
+        "stable_dense",
+        "stable_sparse",
+        "monthly",
+        "noisy"
+      ],
+      "workflow_years": 800.0
+    }
+  },
+  "task": "P05-T03",
+  "truncation": {
+    "alarms_before_excluded_tail": {
+      "burst": 211,
+      "dormancy": 745,
+      "recovery": 81
+    },
+    "alarms_in_window": {
+      "burst": 339,
+      "dormancy": 1095,
+      "recovery": 127
+    },
+    "alarms_inside_excluded_tail": {
+      "burst": 128,
+      "dormancy": 350
+    },
+    "alarms_still_open_at_data_end": {
+      "burst": 79,
+      "dormancy": 1020
+    },
+    "excluded_tail_weeks": 4,
+    "last_complete_week_utc": "2026-09-14",
+    "silences_unjudged_at_data_end": {
+      "count": 546,
+      "length_weeks": {
+        "max": 15,
+        "mean": 3.2363,
+        "median": 2,
+        "n": 546,
+        "p90": 7
+      },
+      "weeks_still_needed": {
+        "max": 44,
+        "mean": 4.6319,
+        "median": 3,
+        "n": 546,
+        "p90": 11
+      }
+    }
+  },
+  "tuning": {
+    "grid": {
+      "gap_factor": [
+        1.0,
+        1.25,
+        2.0
+      ],
+      "l_min_weeks": [
+        3,
+        5,
+        6
+      ],
+      "min_count": [
+        3,
+        8
+      ],
+      "min_history_weeks": [
+        6,
+        8,
+        12
+      ],
+      "z": [
+        2.5,
+        3.5,
+        4.0
+      ]
+    },
+    "prior_config": {
+      "baseline_active_weeks": 12,
+      "gap_factor": 1.5,
+      "gap_percentile": 0.95,
+      "l_min_weeks": 4,
+      "min_active_weeks": 4,
+      "min_burst_weeks": 2,
+      "min_count": 5,
+      "min_history_weeks": 4,
+      "z": 3.0
+    },
+    "prior_meets_targets": false,
+    "reason": "no configuration in the grid meets both targets; prior configuration kept",
+    "selected_config": {
+      "baseline_active_weeks": 12,
+      "gap_factor": 1.5,
+      "gap_percentile": 0.95,
+      "l_min_weeks": 4,
+      "min_active_weeks": 4,
+      "min_burst_weeks": 2,
+      "min_count": 5,
+      "min_history_weeks": 4,
+      "z": 3.0
+    },
+    "selected_label": "prior",
+    "table": [
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {},
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.27125,
+        "label": "prior",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "l_min_weeks": 3
+        },
+        "dormancy_delay_weeks": {
+          "max": 2,
+          "mean": 2.0,
+          "median": 2,
+          "n": 200,
+          "p90": 2
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.325,
+        "label": "l_min_weeks=3",
+        "meets_targets": false,
+        "truncated_onset_recall": 1.0
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "l_min_weeks": 5
+        },
+        "dormancy_delay_weeks": {
+          "max": 4,
+          "mean": 4.0,
+          "median": 4,
+          "n": 200,
+          "p90": 4
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.26,
+        "label": "l_min_weeks=5",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.0
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "l_min_weeks": 6
+        },
+        "dormancy_delay_weeks": {
+          "max": 5,
+          "mean": 5.0,
+          "median": 5,
+          "n": 200,
+          "p90": 5
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.23875,
+        "label": "l_min_weeks=6",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.0
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "gap_factor": 1.0
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.61625,
+        "label": "gap_factor=1.0",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "gap_factor": 1.25
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.3675,
+        "label": "gap_factor=1.25",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "gap_factor": 2.0
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.21625,
+        "label": "gap_factor=2.0",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 5,
+          "mean": 1.4948,
+          "median": 1,
+          "n": 97,
+          "p90": 3
+        },
+        "burst_recall": 0.97,
+        "changes": {
+          "z": 2.5
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.325,
+        "label": "z=2.5",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 2.1,
+          "median": 2,
+          "n": 80,
+          "p90": 4
+        },
+        "burst_recall": 0.8,
+        "changes": {
+          "z": 3.5
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.2375,
+        "label": "z=3.5",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 2.0972,
+          "median": 2,
+          "n": 72,
+          "p90": 4
+        },
+        "burst_recall": 0.72,
+        "changes": {
+          "z": 4.0
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.2125,
+        "label": "z=4.0",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "min_count": 3
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.27125,
+        "label": "min_count=3",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.9468,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "min_count": 8
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.9,
+        "false_alarms_per_workflow_year": 0.2675,
+        "label": "min_count=8",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "min_history_weeks": 6
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.0,
+        "false_alarms_per_workflow_year": 0.2675,
+        "label": "min_history_weeks=6",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "min_history_weeks": 8
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.0,
+        "false_alarms_per_workflow_year": 0.26,
+        "label": "min_history_weeks=8",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      },
+      {
+        "burst_delay_weeks": {
+          "max": 6,
+          "mean": 1.8511,
+          "median": 1,
+          "n": 94,
+          "p90": 4
+        },
+        "burst_recall": 0.94,
+        "changes": {
+          "min_history_weeks": 12
+        },
+        "dormancy_delay_weeks": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3,
+          "n": 200,
+          "p90": 3
+        },
+        "dormancy_recall": 1.0,
+        "early_onset_recall": 0.0,
+        "false_alarms_per_workflow_year": 0.24625,
+        "label": "min_history_weeks=12",
+        "meets_targets": false,
+        "truncated_onset_recall": 0.01
+      }
+    ],
+    "targets": {
+      "dormancy_median_delay_weeks": 4,
+      "false_alarms_per_workflow_year": 0.1
+    }
+  },
+  "upstream": {
+    "lifecycle_batch": "p05-lifecycle-3ba79a0589d639b7b377396303d5bff8b4ab2818bc09a34be7695f37322d21aa",
+    "p03_batch": "p03-76f186f28bf8fb2208a4b1af2faab4df8011073df778eab7bd3f995dee9063b2",
+    "verified": true
+  },
+  "windows": {
+    "baseline": {
+      "end_exclusive": "2026-03-30",
+      "start": "2025-08-11",
+      "weeks": 33
+    },
+    "evaluation": {
+      "end_exclusive": "2026-09-21",
+      "start": "2026-06-29",
+      "weeks": 12
+    },
+    "tuning": {
+      "end_exclusive": "2026-06-29",
+      "start": "2026-03-30",
+      "weeks": 13
+    }
+  }
+}

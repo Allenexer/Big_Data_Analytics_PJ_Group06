@@ -1,0 +1,605 @@
+{
+  "review_id": {
+    "R0001": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.15885623510722796,
+      "score_at_utc": "2026-09-01 01:16:15"
+    },
+    "R0002": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.24387426127905112,
+      "score_at_utc": "2026-07-17 14:06:06"
+    },
+    "R0003": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.6692544505420962,
+      "score_at_utc": "2026-07-27 01:19:57"
+    },
+    "R0004": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142482799,
+      "score_at_utc": "2026-09-11 11:12:31"
+    },
+    "R0005": {
+      "group": "random",
+      "reason": "within_baseline",
+      "score": 0.0,
+      "score_at_utc": "2026-08-13 22:31:49"
+    },
+    "R0006": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.9028464418384865,
+      "score_at_utc": "2026-08-07 09:52:06"
+    },
+    "R0007": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142476846,
+      "score_at_utc": "2026-09-09 15:27:38"
+    },
+    "R0008": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142482799,
+      "score_at_utc": "2026-09-11 11:12:31"
+    },
+    "R0009": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.999999614248131,
+      "score_at_utc": "2026-09-11 11:12:31"
+    },
+    "R0010": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.9275077123056127,
+      "score_at_utc": "2026-09-09 13:11:15"
+    },
+    "R0011": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996207652275,
+      "score_at_utc": "2026-09-19 19:40:09"
+    },
+    "R0012": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.09308560151915703,
+      "score_at_utc": "2026-08-20 11:21:20"
+    },
+    "R0013": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142519999,
+      "score_at_utc": "2026-09-03 15:28:00"
+    },
+    "R0014": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.4199518024546722,
+      "score_at_utc": "2026-07-15 09:22:41"
+    },
+    "R0015": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.1265689952907129,
+      "score_at_utc": "2026-07-28 02:46:26"
+    },
+    "R0016": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142506606,
+      "score_at_utc": "2026-09-03 20:58:05"
+    },
+    "R0017": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142533392,
+      "score_at_utc": "2026-09-09 20:53:37"
+    },
+    "R0018": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.8142710395109363,
+      "score_at_utc": "2026-08-14 11:34:03"
+    },
+    "R0019": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.3231040465269827,
+      "score_at_utc": "2026-09-10 11:00:47"
+    },
+    "R0020": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142502143,
+      "score_at_utc": "2026-09-10 18:32:45"
+    },
+    "R0021": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.2521940885705639,
+      "score_at_utc": "2026-07-21 22:05:55"
+    },
+    "R0022": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142485774,
+      "score_at_utc": "2026-09-09 20:53:23"
+    },
+    "R0023": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142488751,
+      "score_at_utc": "2026-09-09 16:28:12"
+    },
+    "R0024": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.4028035124466286,
+      "score_at_utc": "2026-07-02 19:26:10"
+    },
+    "R0025": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142476846,
+      "score_at_utc": "2026-09-09 15:27:38"
+    },
+    "R0026": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.03220635696929069,
+      "score_at_utc": "2026-09-09 00:31:47"
+    },
+    "R0027": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142512559,
+      "score_at_utc": "2026-08-28 08:07:42"
+    },
+    "R0028": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.2521940885705639,
+      "score_at_utc": "2026-09-13 19:34:00"
+    },
+    "R0029": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.464439421618107,
+      "score_at_utc": "2026-08-16 15:01:11"
+    },
+    "R0030": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.6176949079435331,
+      "score_at_utc": "2026-07-07 06:01:18"
+    },
+    "R0031": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.8285866239141662,
+      "score_at_utc": "2026-09-03 20:40:19"
+    },
+    "R0032": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.5742835812324125,
+      "score_at_utc": "2026-08-14 08:19:51"
+    },
+    "R0033": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.45106151483805196,
+      "score_at_utc": "2026-08-06 23:47:01"
+    },
+    "R0034": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.8830996798763661,
+      "score_at_utc": "2026-07-01 13:22:01"
+    },
+    "R0035": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.9907533841979468,
+      "score_at_utc": "2026-07-04 10:24:01"
+    },
+    "R0036": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142482799,
+      "score_at_utc": "2026-09-10 09:12:29"
+    },
+    "R0037": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.999999614248131,
+      "score_at_utc": "2026-09-02 07:42:29"
+    },
+    "R0038": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.5292237346260505,
+      "score_at_utc": "2026-08-03 18:46:21"
+    },
+    "R0039": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.1188636633781053,
+      "score_at_utc": "2026-08-21 23:18:44"
+    },
+    "R0040": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996199842673,
+      "score_at_utc": "2026-09-20 12:57:14"
+    },
+    "R0041": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142499167,
+      "score_at_utc": "2026-09-02 11:52:38"
+    },
+    "R0042": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.8349475652928996,
+      "score_at_utc": "2026-08-28 10:17:35"
+    },
+    "R0043": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142491726,
+      "score_at_utc": "2026-08-30 14:07:28"
+    },
+    "R0044": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.999999614248131,
+      "score_at_utc": "2026-09-02 07:42:29"
+    },
+    "R0045": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142482799,
+      "score_at_utc": "2026-09-10 09:12:29"
+    },
+    "R0046": {
+      "group": "random",
+      "reason": "within_baseline",
+      "score": 0.0,
+      "score_at_utc": "2026-07-20 18:27:39"
+    },
+    "R0047": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.2373562100930877,
+      "score_at_utc": "2026-08-25 15:45:56"
+    },
+    "R0048": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.6429168540031215,
+      "score_at_utc": "2026-09-13 16:44:03"
+    },
+    "R0049": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142542319,
+      "score_at_utc": "2026-09-03 15:28:07"
+    },
+    "R0050": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142155401,
+      "score_at_utc": "2026-08-30 04:31:48"
+    },
+    "R0051": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.999999614248131,
+      "score_at_utc": "2026-09-10 09:12:29"
+    },
+    "R0052": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.5190423668331927,
+      "score_at_utc": "2026-09-05 05:24:58"
+    },
+    "R0053": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142497679,
+      "score_at_utc": "2026-09-02 11:52:38"
+    },
+    "R0054": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142476846,
+      "score_at_utc": "2026-09-09 15:27:38"
+    },
+    "R0055": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.999999614248131,
+      "score_at_utc": "2026-09-10 09:12:29"
+    },
+    "R0056": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.11723264324440724,
+      "score_at_utc": "2026-09-08 05:33:42"
+    },
+    "R0057": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.7289770503578977,
+      "score_at_utc": "2026-07-21 08:23:55"
+    },
+    "R0058": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142476846,
+      "score_at_utc": "2026-09-09 15:27:38"
+    },
+    "R0059": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.44732721986132856,
+      "score_at_utc": "2026-08-05 11:33:50"
+    },
+    "R0060": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.5,
+      "score_at_utc": "2026-09-10 16:33:18"
+    },
+    "R0061": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142502143,
+      "score_at_utc": "2026-09-10 18:32:45"
+    },
+    "R0062": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142534879,
+      "score_at_utc": "2026-09-03 16:33:16"
+    },
+    "R0063": {
+      "group": "random",
+      "reason": "within_baseline",
+      "score": 0.0,
+      "score_at_utc": "2026-08-25 20:32:15"
+    },
+    "R0064": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.5392638956423821,
+      "score_at_utc": "2026-08-29 03:52:12"
+    },
+    "R0065": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.6114711997064938,
+      "score_at_utc": "2026-08-24 16:07:06"
+    },
+    "R0066": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142482799,
+      "score_at_utc": "2026-09-10 09:12:29"
+    },
+    "R0067": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142531903,
+      "score_at_utc": "2026-09-09 20:53:37"
+    },
+    "R0068": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142488751,
+      "score_at_utc": "2026-09-18 15:17:33"
+    },
+    "R0069": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.14429181576820962,
+      "score_at_utc": "2026-09-18 20:04:14"
+    },
+    "R0070": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.999999614248131,
+      "score_at_utc": "2026-09-11 11:12:31"
+    },
+    "R0071": {
+      "group": "random",
+      "reason": "within_baseline",
+      "score": 0.0,
+      "score_at_utc": "2026-09-14 07:56:47"
+    },
+    "R0072": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142484286,
+      "score_at_utc": "2026-09-02 18:58:07"
+    },
+    "R0073": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.8785234251671015,
+      "score_at_utc": "2026-09-14 19:04:34"
+    },
+    "R0074": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142585471,
+      "score_at_utc": "2026-08-28 18:39:20"
+    },
+    "R0075": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.4545041359876375,
+      "score_at_utc": "2026-09-16 14:05:06"
+    },
+    "R0076": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.48567265662943176,
+      "score_at_utc": "2026-08-18 15:46:52"
+    },
+    "R0077": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.25997038417383495,
+      "score_at_utc": "2026-09-07 16:40:06"
+    },
+    "R0078": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142524463,
+      "score_at_utc": "2026-08-28 14:13:30"
+    },
+    "R0079": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142482799,
+      "score_at_utc": "2026-09-11 11:12:31"
+    },
+    "R0080": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142476846,
+      "score_at_utc": "2026-09-09 15:27:38"
+    },
+    "R0081": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142478335,
+      "score_at_utc": "2026-08-28 14:52:51"
+    },
+    "R0082": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142482799,
+      "score_at_utc": "2026-09-11 11:12:31"
+    },
+    "R0083": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142517024,
+      "score_at_utc": "2026-09-02 15:33:18"
+    },
+    "R0084": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142484286,
+      "score_at_utc": "2026-09-13 16:42:34"
+    },
+    "R0085": {
+      "group": "random",
+      "reason": "longer_elapsed",
+      "score": 0.5974040080377994,
+      "score_at_utc": "2026-08-01 10:35:23"
+    },
+    "R0086": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.999999632327123,
+      "score_at_utc": "2026-09-20 19:30:50"
+    },
+    "R0087": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.999999614248131,
+      "score_at_utc": "2026-09-11 11:12:31"
+    },
+    "R0088": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142491726,
+      "score_at_utc": "2026-08-30 14:07:28"
+    },
+    "R0089": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.4701952626886894,
+      "score_at_utc": "2026-09-07 11:18:08"
+    },
+    "R0090": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.18356033628253607,
+      "score_at_utc": "2026-08-11 04:13:13"
+    },
+    "R0091": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.6209319823801419,
+      "score_at_utc": "2026-09-19 19:35:34"
+    },
+    "R0092": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.6188696203568117,
+      "score_at_utc": "2026-06-30 13:28:37"
+    },
+    "R0093": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142517024,
+      "score_at_utc": "2026-08-28 14:13:30"
+    },
+    "R0094": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.999999614248131,
+      "score_at_utc": "2026-09-11 11:12:31"
+    },
+    "R0095": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142478335,
+      "score_at_utc": "2026-09-09 15:47:48"
+    },
+    "R0096": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142478335,
+      "score_at_utc": "2026-08-28 14:52:51"
+    },
+    "R0097": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142531903,
+      "score_at_utc": "2026-09-09 20:53:37"
+    },
+    "R0098": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.17669093222135843,
+      "score_at_utc": "2026-08-24 13:36:06"
+    },
+    "R0099": {
+      "group": "high_score",
+      "reason": "longer_elapsed",
+      "score": 0.9999996142500654,
+      "score_at_utc": "2026-09-03 16:22:53"
+    },
+    "R0100": {
+      "group": "random",
+      "reason": "shorter_elapsed",
+      "score": 0.4856726566294318,
+      "score_at_utc": "2026-08-16 23:55:16"
+    }
+  },
+  "seed": 20261130
+}

@@ -1,0 +1,714 @@
+{
+  "boundaries": {
+    "burst.closed": 514,
+    "burst.right_censored": 80,
+    "dormancy.closed": 3018,
+    "dormancy.right_censored": 6345
+  },
+  "cases": {
+    "burst": {
+      "complete_weeks": 20,
+      "counts_from_first_observed_week": [
+        1217,
+        1293,
+        2110,
+        3223,
+        1318,
+        792,
+        1344,
+        1476,
+        1748,
+        2022,
+        3884,
+        2816,
+        1831,
+        2796,
+        2957,
+        6211,
+        10848,
+        13491,
+        11102,
+        12958,
+        2666
+      ],
+      "first_observed_week_utc": "2026-05-04",
+      "intervals": [
+        {
+          "alarm": "2026-06-29",
+          "baseline_weekly_median": 1318.0,
+          "boundary": "right_censored",
+          "delay": 1,
+          "detection_status": "detected",
+          "dormancy_end": null,
+          "dormancy_start": null,
+          "end": "2026-09-14",
+          "gap_p95_weeks": null,
+          "interval_type": "burst",
+          "length": 13,
+          "n_prior_active_weeks": 7,
+          "n_prior_weeks": 7,
+          "peak_run_count": 13491,
+          "recovery": null,
+          "start": "2026-06-22",
+          "threshold_run_count": 1427,
+          "threshold_weeks": null
+        }
+      ],
+      "last_complete_week_utc": "2026-09-14",
+      "repo_id": 7833168,
+      "timeline": {
+        "alarms": "                                              ^            ",
+        "first_week_utc": "2025-08-11",
+        "intervals": "                                             BBBBBBBBBBBBB ",
+        "runs": "                                      ####################%",
+        "weeks": 59
+      },
+      "workflow_path": ".github/workflows/failed-test-investigator.lock.yml"
+    },
+    "dormancy_closed": {
+      "complete_weeks": 48,
+      "counts_from_first_observed_week": [
+        13,
+        1,
+        1,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      "first_observed_week_utc": "2025-10-20",
+      "intervals": [
+        {
+          "alarm": "2025-12-08",
+          "baseline_weekly_median": null,
+          "boundary": "closed",
+          "delay": 3,
+          "detection_status": "detected",
+          "dormancy_end": null,
+          "dormancy_start": null,
+          "end": "2026-07-06",
+          "gap_p95_weeks": 1,
+          "interval_type": "dormancy",
+          "length": 34,
+          "n_prior_active_weeks": 4,
+          "n_prior_weeks": 4,
+          "peak_run_count": null,
+          "recovery": "2026-07-13",
+          "start": "2025-11-17",
+          "threshold_run_count": null,
+          "threshold_weeks": 4
+        },
+        {
+          "alarm": "2026-07-13",
+          "baseline_weekly_median": null,
+          "boundary": null,
+          "delay": 0,
+          "detection_status": "detected",
+          "dormancy_end": "2026-07-06",
+          "dormancy_start": "2025-11-17",
+          "end": "2026-07-13",
+          "gap_p95_weeks": null,
+          "interval_type": "recovery",
+          "length": 1,
+          "n_prior_active_weeks": null,
+          "n_prior_weeks": null,
+          "peak_run_count": 1,
+          "recovery": null,
+          "start": "2026-07-13",
+          "threshold_run_count": null,
+          "threshold_weeks": null
+        }
+      ],
+      "last_complete_week_utc": "2026-09-14",
+      "repo_id": 1036865607,
+      "timeline": {
+        "alarms": "                 ^                                         ",
+        "first_week_utc": "2025-08-11",
+        "intervals": "              DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDR          ",
+        "runs": "          +114__________________________________1111111111~",
+        "weeks": 59
+      },
+      "workflow_path": ".github/workflows/blog-auditor.lock.yml"
+    },
+    "dormancy_ongoing": {
+      "complete_weeks": 54,
+      "counts_from_first_observed_week": [
+        3,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "first_observed_week_utc": "2025-09-08",
+      "intervals": [
+        {
+          "alarm": "2025-11-17",
+          "baseline_weekly_median": null,
+          "boundary": "right_censored",
+          "delay": 3,
+          "detection_status": "detected",
+          "dormancy_end": null,
+          "dormancy_start": null,
+          "end": "2026-09-14",
+          "gap_p95_weeks": 1,
+          "interval_type": "dormancy",
+          "length": 47,
+          "n_prior_active_weeks": 7,
+          "n_prior_weeks": 7,
+          "peak_run_count": null,
+          "recovery": null,
+          "start": "2025-10-27",
+          "threshold_run_count": null,
+          "threshold_weeks": 4
+        }
+      ],
+      "last_complete_week_utc": "2026-09-14",
+      "repo_id": 1055915044,
+      "timeline": {
+        "alarms": "              ^                                            ",
+        "first_week_utc": "2025-08-11",
+        "intervals": "           DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD ",
+        "runs": "    3111111_______________________________________________~",
+        "weeks": 59
+      },
+      "workflow_path": ".github/workflows/weekly-research.lock.yml"
+    },
+    "unjudged_debut": {
+      "complete_weeks": 17,
+      "counts_from_first_observed_week": [
+        40970,
+        58583,
+        59382,
+        58314,
+        71773,
+        45639,
+        113,
+        89,
+        149,
+        133,
+        89,
+        83,
+        128,
+        131,
+        159,
+        107,
+        133,
+        10
+      ],
+      "first_observed_week_utc": "2026-05-25",
+      "intervals": [
+        {
+          "alarm": null,
+          "baseline_weekly_median": 58448.5,
+          "boundary": null,
+          "delay": null,
+          "detection_status": "spike",
+          "dormancy_end": null,
+          "dormancy_start": null,
+          "end": "2026-06-22",
+          "gap_p95_weeks": null,
+          "interval_type": "burst",
+          "length": 1,
+          "n_prior_active_weeks": 4,
+          "n_prior_weeks": 4,
+          "peak_run_count": 71773,
+          "recovery": null,
+          "start": "2026-06-22",
+          "threshold_run_count": 59174,
+          "threshold_weeks": null
+        }
+      ],
+      "last_complete_week_utc": "2026-09-14",
+      "note": {
+        "reason": "inside the first 4 complete weeks of its workflow",
+        "run_count": 59382,
+        "week_utc": "2026-06-08"
+      },
+      "repo_id": 2928944,
+      "timeline": {
+        "alarms": "                                                           ",
+        "first_week_utc": "2025-08-11",
+        "intervals": "                                                           ",
+        "runs": "                                         #######+##++#####%",
+        "weeks": 59
+      },
+      "workflow_path": ".github/workflows/mgmt-review.lock.yml"
+    }
+  },
+  "checks": [
+    {
+      "detail": 206139,
+      "name": "complete_weeks",
+      "ok": true
+    },
+    {
+      "detail": 9363,
+      "name": "zero_runs_partition",
+      "ok": true
+    },
+    {
+      "detail": {
+        "all_zero": 9363,
+        "dormancy_intervals": 9363
+      },
+      "name": "dormancy_weeks_are_complete_zero",
+      "ok": true
+    },
+    {
+      "detail": 3311,
+      "name": "alarm_inside_interval",
+      "ok": true
+    },
+    {
+      "detail": {
+        "violations": 0
+      },
+      "name": "threshold_rule_and_no_overlap",
+      "ok": true
+    },
+    {
+      "detail": {
+        "closed_dormancies": 202,
+        "recoveries": 202
+      },
+      "name": "recovery_pairs_with_closed_dormancy",
+      "ok": true
+    },
+    {
+      "detail": {
+        "rows": 11044
+      },
+      "name": "rerun_identical",
+      "ok": true
+    }
+  ],
+  "code_sha256": {
+    "lifecycle.py": "955dcaabebe52c28d5f1ccf75a183f429ebc24258d4d3d3ac7ed47f5e6ff3d0c",
+    "lifecycle_benchmark.py": "f7ea8b2d268c0448c0ca704d6c8563ff23c6daa8a6ab593be5cfaeb4bfccaa02",
+    "lifecycle_pipeline.py": "4833088f2c4f847d48a6d9ad16f1b0fe214aebefdc02863f6ff204d5e9ea8fd0"
+  },
+  "config": {
+    "baseline_active_weeks": 12,
+    "gap_factor": 1.5,
+    "gap_percentile": 0.95,
+    "l_min_weeks": 4,
+    "min_active_weeks": 4,
+    "min_burst_weeks": 2,
+    "min_count": 5,
+    "min_history_weeks": 4,
+    "z": 3.0
+  },
+  "config_sha256": "0016cd2f175c7bacbeb68ff20d583140a0b8f695f66c7546664572345a8085ae",
+  "count_column": "run_count",
+  "coverage": {
+    "active_weeks": 102706,
+    "burst_runs_detected": 594,
+    "burst_runs_spike": 885,
+    "burst_testable_weeks": 67761,
+    "burst_untested_insufficient_active": 1404,
+    "burst_untested_insufficient_history": 33541,
+    "complete_weeks": 206139,
+    "zero_runs_below_threshold": 1897,
+    "zero_runs_detected": 2515,
+    "zero_runs_low_support": 4951
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.22621-SP0",
+    "pyarrow": "25.0.1",
+    "python": "3.12.10"
+  },
+  "inputs": [
+    {
+      "bytes": 1344941,
+      "path": "workflow_week.parquet",
+      "sha256": "d431066918d0455f1aaa8fb0a38d1c5337fbfe6dede79f4b096675f8af9de9a4"
+    }
+  ],
+  "interface_version": 1,
+  "intervals": {
+    "burst.detected": 594,
+    "burst.spike": 885,
+    "dormancy.below_threshold": 1897,
+    "dormancy.detected": 2515,
+    "dormancy.low_support": 4951,
+    "recovery.detected": 202
+  },
+  "rows": 11044,
+  "status": "success",
+  "synthetic": {
+    "burst": {
+      "delay_weeks": {
+        "max": 6,
+        "mean": 1.8511,
+        "median": 1,
+        "n": 94,
+        "p90": 4
+      },
+      "fragments": 16,
+      "matched": 94,
+      "mean_iou": 0.4495,
+      "recall": 0.94,
+      "truth_intervals": 100
+    },
+    "dormancy_onset": {
+      "delay_weeks": {
+        "max": 3,
+        "mean": 3.0,
+        "median": 3,
+        "n": 200,
+        "p90": 3
+      },
+      "fragments": 0,
+      "matched": 200,
+      "mean_iou": 1.0,
+      "recall": 1.0,
+      "scenarios": [
+        "dormancy",
+        "dormancy_censored"
+      ],
+      "truth_intervals": 200
+    },
+    "recovery": {
+      "delay_weeks": {
+        "max": 0,
+        "mean": 0.0,
+        "median": 0,
+        "n": 100,
+        "p90": 0
+      },
+      "matched": 100,
+      "mean_iou": 1.0,
+      "recall": 1.0,
+      "truth_intervals": 100
+    },
+    "scenarios": {
+      "burst": {
+        "delay_weeks": {
+          "burst": {
+            "max": 6,
+            "mean": 1.8511,
+            "median": 1,
+            "n": 94,
+            "p90": 4
+          }
+        },
+        "false_alarms": 2,
+        "fragments": 16,
+        "intervals_by_status": {
+          "burst.detected": 110,
+          "burst.spike": 99,
+          "dormancy.below_threshold": 1116,
+          "dormancy.detected": 2,
+          "dormancy.low_support": 54,
+          "recovery.detected": 2
+        },
+        "matched": 94,
+        "miss_reasons": {
+          "spike": 6
+        },
+        "missed": 6,
+        "recall": 0.94,
+        "truth_intervals": 100
+      },
+      "dormancy": {
+        "delay_weeks": {
+          "dormancy": {
+            "max": 3,
+            "mean": 3.0,
+            "median": 3,
+            "n": 100,
+            "p90": 3
+          },
+          "recovery": {
+            "max": 0,
+            "mean": 0.0,
+            "median": 0,
+            "n": 100,
+            "p90": 0
+          }
+        },
+        "false_alarms": 1,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 1,
+          "burst.spike": 62,
+          "dormancy.below_threshold": 128,
+          "dormancy.detected": 100,
+          "dormancy.low_support": 10,
+          "recovery.detected": 100
+        },
+        "matched": 200,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": 1.0,
+        "truth_intervals": 200
+      },
+      "dormancy_censored": {
+        "delay_weeks": {
+          "dormancy": {
+            "max": 3,
+            "mean": 3.0,
+            "median": 3,
+            "n": 100,
+            "p90": 3
+          }
+        },
+        "false_alarms": 1,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 1,
+          "burst.spike": 46,
+          "dormancy.below_threshold": 113,
+          "dormancy.detected": 100,
+          "dormancy.low_support": 4
+        },
+        "matched": 100,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": 1.0,
+        "truth_intervals": 100
+      },
+      "dormancy_early": {
+        "delay_weeks": {
+          "dormancy": {
+            "max": 3,
+            "mean": 3.0,
+            "median": 3,
+            "n": 90,
+            "p90": 3
+          },
+          "recovery": {
+            "max": 0,
+            "mean": 0.0,
+            "median": 0,
+            "n": 90,
+            "p90": 0
+          }
+        },
+        "false_alarms": 1,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 1,
+          "burst.spike": 71,
+          "dormancy.below_threshold": 145,
+          "dormancy.detected": 90,
+          "dormancy.low_support": 18,
+          "recovery.detected": 90
+        },
+        "matched": 180,
+        "miss_reasons": {
+          "low_support": 10,
+          "undetected": 10
+        },
+        "missed": 20,
+        "recall": 0.9,
+        "truth_intervals": 200
+      },
+      "dormancy_truncated": {
+        "delay_weeks": {
+          "dormancy": {
+            "max": 3,
+            "mean": 3.0,
+            "median": 3,
+            "n": 1,
+            "p90": 3
+          }
+        },
+        "false_alarms": 0,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.spike": 80,
+          "dormancy.below_threshold": 274,
+          "dormancy.detected": 1,
+          "dormancy.low_support": 6
+        },
+        "matched": 1,
+        "miss_reasons": {
+          "below_threshold": 99
+        },
+        "missed": 99,
+        "recall": 0.01,
+        "truth_intervals": 100
+      },
+      "monthly": {
+        "delay_weeks": {},
+        "false_alarms": 0,
+        "fragments": 0,
+        "intervals_by_status": {
+          "dormancy.below_threshold": 2326,
+          "dormancy.low_support": 300
+        },
+        "matched": 0,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": null,
+        "truth_intervals": 0
+      },
+      "noisy": {
+        "delay_weeks": {},
+        "false_alarms": 152,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 127,
+          "burst.spike": 915,
+          "dormancy.below_threshold": 2145,
+          "dormancy.detected": 25,
+          "dormancy.low_support": 123,
+          "recovery.detected": 25
+        },
+        "matched": 0,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": null,
+        "truth_intervals": 0
+      },
+      "stable_dense": {
+        "delay_weeks": {},
+        "false_alarms": 1,
+        "fragments": 0,
+        "intervals_by_status": {
+          "burst.detected": 1,
+          "burst.spike": 75,
+          "dormancy.below_threshold": 72,
+          "dormancy.low_support": 3
+        },
+        "matched": 0,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": null,
+        "truth_intervals": 0
+      },
+      "stable_sparse": {
+        "delay_weeks": {},
+        "false_alarms": 64,
+        "fragments": 0,
+        "intervals_by_status": {
+          "dormancy.below_threshold": 2211,
+          "dormancy.detected": 64,
+          "dormancy.low_support": 262,
+          "recovery.detected": 63
+        },
+        "matched": 0,
+        "miss_reasons": {},
+        "missed": 0,
+        "recall": null,
+        "truth_intervals": 0
+      }
+    },
+    "series_per_scenario": 100,
+    "stable": {
+      "by_type": {
+        "burst": 128,
+        "dormancy": 89
+      },
+      "false_alarms": 217,
+      "false_alarms_per_workflow_year": 0.27125,
+      "scenarios": [
+        "stable_dense",
+        "stable_sparse",
+        "monthly",
+        "noisy"
+      ],
+      "workflow_years": 800.0
+    }
+  },
+  "task": "P05-T02",
+  "upstream": {
+    "p03_batch": "p03-76f186f28bf8fb2208a4b1af2faab4df8011073df778eab7bd3f995dee9063b2",
+    "reference": "p03_t02_acceptance.json",
+    "verified": true
+  },
+  "workflows": 11396
+}
