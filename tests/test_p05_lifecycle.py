@@ -361,6 +361,32 @@ class LifecyclePipeline(unittest.TestCase):
                          ("success", "p05-lifecycle-", 2))
         self.assertEqual(prepare(self.root / "p03", self.root / "out")[1], True)
 
+    def test_acceptance_report_takes_precedence_over_the_manifest(self):
+        table, path = write_panel(self.root / "p03", PANEL)
+        accepted(path, table, "p03-manifest")
+        report = self.root / "accepted.json"
+        report.write_text(json.dumps({
+            "p03_batch": "p03-accepted",
+            "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
+                                    "sha256": sha256_file(path)}}}))
+        # The report must win even though a manifest with a digest is present.
+        fields = prepare(self.root / "p03", self.root / "out", expected_report=report)[2]
+        self.assertEqual(fields["upstream"], {"p03_batch": "p03-accepted", "verified": True,
+                                              "reference": "accepted.json"})
+
+    def test_manifest_without_a_digest_is_rejected(self):
+        table, path = write_panel(self.root / "p03", PANEL, file="nodigest.parquet")
+        manifest = {"batch_id": "p03-unit", "status": "success",
+                    "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size}}}
+        (path.parent / "manifest.json").write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "no SHA-256"):
+            prepare(path, self.root / "out")
+        report = self.root / "accepted.json"
+        report.write_text(json.dumps({"p03_batch": "p03-accepted", "outputs": {
+            path.name: {"rows": table.num_rows, "bytes": path.stat().st_size, "sha256": sha256_file(path)}}}))
+        self.assertEqual(prepare(path, self.root / "out", expected_report=report)[2]["upstream"]["p03_batch"],
+                         "p03-accepted")
+
     def test_loose_panel_needs_a_reference_to_be_verified(self):
         table, path = write_panel(self.root / "p03", PANEL, file="loose.parquet")
         self.assertEqual(prepare(path, self.root / "out")[2]["upstream"],

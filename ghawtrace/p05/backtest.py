@@ -53,13 +53,13 @@ WINDOWS = {"baseline": (date(2025, 8, 11), date(2026, 3, 30)),
            "tuning": (date(2026, 3, 30), date(2026, 6, 29)),
            "evaluation": (date(2026, 6, 29), date(2026, 9, 21))}
 
-INTERVAL_SHEET = ("review_id", "type", "repo_id", "workflow_path", "window_start_week_utc",
+INTERVAL_SHEET = ("review_id", "sample_key", "type", "repo_id", "workflow_path", "window_start_week_utc",
                   "window_end_week_utc", "length_weeks", "weeks_observed_before", "active_weeks_before",
                   "runs_before", "runs_window", "runs_after", "reaches_last_complete_week", "verdict", "note")
-INTERVAL_KEY = ("group", "type", "control_source", "window_start_week_utc", "window_end_week_utc")
-RUN_SHEET = ("review_id", "run_id", "repo_id", "workflow_path", "created_at_utc", "elapsed_seconds",
+INTERVAL_KEY = ("sample_key", "group", "type", "control_source", "window_start_week_utc", "window_end_week_utc")
+RUN_SHEET = ("review_id", "sample_key", "run_id", "repo_id", "workflow_path", "created_at_utc", "elapsed_seconds",
              "run_attempts", "n_history", "median_seconds", "mad_seconds", "verdict", "note")
-RUN_KEY = ("group", "score", "reason", "score_at_utc")
+RUN_KEY = ("sample_key", "group", "score", "reason", "score_at_utc")
 BASE_FILES = ("tuning.json", "review_intervals.csv", "review_intervals_key.json")
 RUN_FILES = ("review_runs.csv", "review_runs_key.json")
 
@@ -299,17 +299,26 @@ def sensitivity(groups, frozen, first, last, source):
 
 # ------------------------------------------------------------------- review
 
-def control_window(rows, detected, length, rng):
-    """A stretch of ``length`` complete weeks of the same workflow outside every detected interval."""
+def control_window(rows, detected, length, rng, first=None, last=None):
+    """A stretch of ``length`` complete weeks outside detected intervals.
+
+    ``first`` and ``last`` restrict the window to the evaluation period. A control
+    that starts before or ends after the evaluation period would mix a different
+    workflow rhythm into the comparison, which the review rejected.
+    """
     candidates = []
     for start in range(len(rows) - length + 1):
         window = rows[start:start + length]
-        first, last = window[0][0], window[-1][0]
+        first_day, last_day = window[0][0], window[-1][0]
         if any(state != "complete" for _, state, _ in window):
             continue
-        if any(begin <= last and first <= end for begin, end in detected):
+        if any(begin <= last_day and first_day <= end for begin, end in detected):
             continue
-        candidates.append(first)
+        if first is not None and last_day < first:
+            continue
+        if last is not None and first_day > last:
+            continue
+        candidates.append(first_day)
     return rng.choice(candidates) if candidates else None
 
 
@@ -329,8 +338,46 @@ def interval_entry(groups, repo, workflow, start, end, group, last_complete):
             "runs_after": counts(rows[stop + 1:stop + 5]), "reaches_last_complete_week": end == last_complete}
 
 
-def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE):
-    """Flagged intervals alarmed in the window, each next to a control window."""
+def load_previous_sample(review_path, key_path):
+    """Previous blind review sheet and key; return stable entries for re-review.
+
+    The old CSV supplies repository, path and verdict; the key supplies the hidden
+    group, type, control source and window. The caller decides which controls still
+    fall inside the evaluation period.
+    """
+    with open(review_path, newline="", encoding="utf-8-sig") as source:
+        rows = list(csv.DictReader(source))
+    key_document = json.loads(Path(key_path).read_text(encoding="utf-8"))
+    key = key_document.get("review_id", {})
+    entries, seen = [], set()
+    for row in rows:
+        review_id = (row.get("review_id") or "").strip()
+        if review_id not in key:
+            raise ValueError(f"Previous review row {review_id!r} has no key entry")
+        meta = key[review_id]
+        entry = {
+            "repo_id": int(row["repo_id"]), "workflow_path": row["workflow_path"],
+            "group": meta["group"], "type": meta["type"], "control_source": meta.get("control_source"),
+            "window_start_week_utc": meta["window_start_week_utc"],
+            "window_end_week_utc": meta["window_end_week_utc"],
+            "verdict": (row.get("verdict") or "").strip(),
+        }
+        stable = "|".join(str(entry[name]) for name in
+                          ("repo_id", "workflow_path", "group", "type", "window_start_week_utc", "window_end_week_utc"))
+        if stable in seen:
+            raise ValueError(f"Duplicate previous review sample: {stable}")
+        seen.add(stable)
+        entries.append(entry)
+    return entries
+
+
+def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE, pinned=None):
+    """Flagged intervals alarmed in the window, each next to a control window.
+
+    With ``pinned`` entries from a previous review, flagged intervals and controls
+    that still fall inside the evaluation period are kept; only missing or
+    out-of-period controls are replaced. This keeps re-review small and comparable.
+    """
     def is_alarm(item):
         return item[2]["interval_type"] in ALARM_TYPES and item[2]["detection_status"] == "detected"
 
@@ -344,33 +391,104 @@ def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE)
     workflows = sorted(groups)
     rng = random.Random(seed)
     entries, unavailable, sources = [], Counter(), Counter()
+    pinned_kept, pinned_replaced = Counter(), Counter()
+
+    def build(item, group, source):
+        start = week_number(date.fromisoformat(item["window_start_week_utc"]))
+        end = week_number(date.fromisoformat(item["window_end_week_utc"]))
+        entry = interval_entry(groups, item["repo_id"], item["workflow_path"],
+                               start, end, group, last_complete)
+        entry.update(type=item["type"], control_source=source,
+                     verdict=item.get("verdict", ""))
+        return entry
+
+    def add_control(kind, length, preferred):
+        begin = control_window(groups[preferred], spans.get(preferred, []), length, rng, first, last)
+        source, owner = "same_workflow", preferred
+        if begin is None:
+            order = workflows[:]
+            rng.shuffle(order)
+            begin, source = None, "other_workflow"
+            for candidate in order:
+                begin = control_window(groups[candidate], spans.get(candidate, []), length, rng, first, last)
+                if begin is not None:
+                    owner = candidate
+                    break
+        if begin is None:
+            unavailable[kind] += 1
+            return None
+        sources[source] += 1
+        entry = interval_entry(groups, owner[0], owner[1], begin, begin + length - 1,
+                               "control", last_complete)
+        entry.update(type=kind, control_source=source, verdict="")
+        return entry
+
+    pinned_by_kind = {kind: {"flagged": [], "control": []} for kind in ALARM_TYPES}
+    for item in pinned or ():
+        if item["group"] == "flagged":
+            pinned_by_kind[item["type"]]["flagged"].append(item)
+        elif item["group"] == "control":
+            end = week_number(date.fromisoformat(item["window_end_week_utc"]))
+            start = week_number(date.fromisoformat(item["window_start_week_utc"]))
+            if end >= first and start <= last:
+                pinned_by_kind[item["type"]]["control"].append(item)
+            else:
+                pinned_replaced[item["type"]] += 1
+
+    pinned_flagged_keys = {sample_key(item, "I") for item in (pinned or ()) if item["group"] == "flagged"}
+    seen = set()
+
+    def append_entry(entry):
+        key = sample_key(entry, "I")
+        if key in seen:
+            return False
+        seen.add(key)
+        entries.append(entry)
+        return True
+
     for kind in ALARM_TYPES:
-        pool = [item for item in population if item[2]["interval_type"] == kind]
-        for repo, workflow, row in rng.sample(pool, min(per_type, len(pool))):
-            entries.append({**interval_entry(groups, repo, workflow, row["start"], row["end"], "flagged", last_complete),
-                            "type": kind, "control_source": None})
-            length = row["length"]
-            begin = control_window(groups[repo, workflow], spans[repo, workflow], length, rng)
-            source, owner = "same_workflow", (repo, workflow)
-            if begin is None:
-                # A long interval can cover most of its own workflow: borrow a window elsewhere.
-                order, begin, source = workflows[:], None, "other_workflow"
-                rng.shuffle(order)
-                for candidate in order:
-                    begin = control_window(groups[candidate], spans.get(candidate, []), length, rng)
-                    if begin is not None:
-                        owner = candidate
-                        break
-            if begin is None:
+        flagged = pinned_by_kind[kind]["flagged"][:per_type]
+        controls = pinned_by_kind[kind]["control"][:per_type]
+        extra_flagged = []
+        if len(flagged) < per_type:
+            pool = [item for item in population if item[2]["interval_type"] == kind
+                    and sample_key({"repo_id": item[0], "workflow_path": item[1],
+                                    "group": "flagged", "type": kind,
+                                    "window_start_week_utc": week_date(item[2]["start"]).isoformat(),
+                                    "window_end_week_utc": week_date(item[2]["end"]).isoformat()}, "I")
+                    not in pinned_flagged_keys]
+            extra_flagged = rng.sample(pool, min(per_type - len(flagged), len(pool)))
+        lengths = []
+        for item in flagged:
+            if append_entry(build(item, "flagged", None)):
+                lengths.append((item["repo_id"], item["workflow_path"],
+                                week_number(date.fromisoformat(item["window_end_week_utc"]))
+                                - week_number(date.fromisoformat(item["window_start_week_utc"])) + 1))
+                pinned_kept[kind] += 1
+        for repo, workflow, row in extra_flagged:
+            entry = {**interval_entry(groups, repo, workflow, row["start"], row["end"], "flagged", last_complete),
+                     "type": kind, "control_source": None, "verdict": ""}
+            if append_entry(entry):
+                lengths.append((repo, workflow, row["length"]))
+        if pinned is not None:
+            for item in controls:
+                if append_entry(build(item, "control", item.get("control_source"))):
+                    pinned_kept[kind] += 1
+        missing = per_type - len(controls)
+        for index in range(max(0, missing)):
+            if not lengths:
                 unavailable[kind] += 1
                 continue
-            sources[source] += 1
-            entries.append({**interval_entry(groups, *owner, begin, begin + length - 1, "control", last_complete),
-                            "type": kind, "control_source": source})
+            preferred, length = lengths[index % len(lengths)][:2], lengths[index % len(lengths)][2]
+            entry = add_control(kind, length, preferred)
+            if entry is None or not append_entry(entry):
+                unavailable[kind] += 1
     rng.shuffle(entries)
     return entries, {"population_by_type": dict(sorted(Counter(item[2]["interval_type"] for item in population).items())),
                      "control_source": dict(sorted(sources.items())),
-                     "control_unavailable": dict(sorted(unavailable.items()))}
+                     "control_unavailable": dict(sorted(unavailable.items())),
+                     "pinned_kept": dict(sorted(pinned_kept.items())),
+                     "pinned_replaced": dict(sorted(pinned_replaced.items()))}
 
 
 def utc_micros(column):
@@ -382,7 +500,7 @@ def iso(micros):
     return datetime.fromtimestamp(micros / 1_000_000, tz=timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
 
 
-def load_run_scores(source):
+def load_run_scores(source, expected_p02_batch=None):
     """P05-T01 output: a batch directory with run_scores/ and manifest.json, or a Parquet dataset."""
     path = Path(source).resolve()
     data = path / "run_scores" if (path / "run_scores").is_dir() else path
@@ -399,11 +517,25 @@ def load_run_scores(source):
         if (manifest.get("status") != "success" or manifest.get("rows") != manifest.get("unique_runs")
                 or manifest.get("time_type") != "timestamp"):
             raise ValueError("Invalid P05-T01 score manifest")
+    table = dataset.to_table(columns=list(RUN_COLUMNS))
+    actual_rows = table.num_rows
+    if pc.sum(pc.is_null(table["run_id"])).as_py():
+        raise ValueError("run scores contain null run IDs")
+    unique_runs = pc.count_distinct(table["run_id"]).as_py()
+    if manifest is not None:
+        if actual_rows != manifest["rows"] or unique_runs != manifest["unique_runs"]:
+            raise ValueError("Score rows or unique run IDs differ from the P05-T01 manifest")
+        if expected_p02_batch is not None and manifest.get("p02_batch") != expected_p02_batch:
+            raise ValueError("P05-T01 scores were not built from the expected P02 batch")
+    elif expected_p02_batch is not None:
+        raise ValueError("Expected a P05-T01 manifest to check the P02 batch")
     inventory = hashlib.sha256(json.dumps([[item.name, sha256_file(item)] for item in files]).encode()).hexdigest()
-    return dataset.to_table(columns=list(RUN_COLUMNS)), {
-        "parquet_files": len(files), "sha256": inventory,
+    return table, {
+        "parquet_files": len(files), "sha256": inventory, "rows": actual_rows, "unique_runs": unique_runs,
+        "expected_p02_batch": expected_p02_batch,
         "manifest": None if manifest is None else {"p02_batch": manifest.get("p02_batch"),
                                                    "rows": manifest.get("rows"),
+                                                   "unique_runs": manifest.get("unique_runs"),
                                                    "scorer_sha256": manifest.get("scorer_sha256")}}
 
 
@@ -438,23 +570,39 @@ def sample_runs(table, window, seed, size=RUN_REVIEW):
     return entries, {"scored_runs_in_window": ranked.num_rows}
 
 
+def sample_key(entry, prefix):
+    """Stable identity of a review sample: workflow and window, or the run ID."""
+    if prefix == "R":
+        return f"run:{entry['run_id']}"
+    return "|".join(str(entry.get(name, "")) for name in
+                    ("repo_id", "workflow_path", "group", "type", "window_start_week_utc", "window_end_week_utc"))
+
+
 def write_review(path, entries, sheet, hidden, prefix):
     """Write a review sheet with blank verdict columns; return the key kept from reviewers."""
     key = {}
+    seen_samples = set()
+    for entry in entries:
+        entry["sample_key"] = entry.get("sample_key") or sample_key(entry, prefix)
+        if entry["sample_key"] in seen_samples:
+            raise ValueError(f"Duplicate review sample: {entry['sample_key']}")
+        seen_samples.add(entry["sample_key"])
     with open(path, "w", newline="", encoding="utf-8") as target:
         writer = csv.writer(target)
         writer.writerow(sheet)
         for number, entry in enumerate(entries, 1):
             entry["review_id"] = f"{prefix}{number:04d}"
-            writer.writerow(["" if column in ("verdict", "note") else entry.get(column, "") for column in sheet])
+            writer.writerow([entry.get(column, "") for column in sheet])
             key[entry["review_id"]] = {field: entry[field] for field in hidden}
     return key
 
 
 def read_verdicts(path, vocabulary):
+    """Import verdicts by stable sample key, rejecting duplicate IDs or samples."""
     if path is None:
         return {}
     verdicts = {}
+    review_ids = set()
     with open(path, newline="", encoding="utf-8-sig") as source:  # Excel writes a byte-order mark
         for line, row in enumerate(csv.DictReader(source), 2):
             verdict = (row.get("verdict") or "").strip()
@@ -462,7 +610,17 @@ def read_verdicts(path, vocabulary):
                 continue
             if verdict not in vocabulary:
                 raise ValueError(f"Unknown verdict {verdict!r} on line {line} of {Path(path).name}")
-            verdicts[(row.get("review_id") or "").strip()] = verdict
+            sample = (row.get("sample_key") or "").strip()
+            review_id = (row.get("review_id") or "").strip()
+            if not sample:
+                raise ValueError(f"Verdict on line {line} of {Path(path).name} lacks sample_key")
+            if sample in verdicts:
+                raise ValueError(f"Duplicate sample_key {sample!r} on line {line} of {Path(path).name}")
+            if review_id:
+                if review_id in review_ids:
+                    raise ValueError(f"Duplicate review_id {review_id!r} on line {line} of {Path(path).name}")
+                review_ids.add(review_id)
+            verdicts[sample] = verdict
     return verdicts
 
 
@@ -480,13 +638,14 @@ def wilson(positive, reviewed, z=1.96):
 def reviewed(key, verdicts, vocabulary, groups):
     if not verdicts:
         return {"status": "awaiting_verdicts"}
-    unknown = sorted(set(verdicts) - set(key))
+    by_sample = {meta["sample_key"]: meta for meta in key.values()}
+    unknown = sorted(set(verdicts) - set(by_sample))
     if unknown:
-        raise ValueError(f"Verdicts name review IDs that are not in the sheet: {unknown[:5]}")
+        raise ValueError(f"Verdicts name samples that are not in the sheet: {unknown[:5]}")
     result = {"status": "reviewed"}
     for group in groups:
-        judged = [verdicts[review_id] for review_id, meta in key.items()
-                  if meta["group"] == group and review_id in verdicts]
+        judged = [verdicts[meta["sample_key"]] for meta in key.values()
+                  if meta["group"] == group and meta["sample_key"] in verdicts]
         positive = sum(vocabulary[verdict] for verdict in judged)
         judgeable = [verdict for verdict in judged if verdict != "insufficient_evidence"]
         judgeable_positive = sum(vocabulary[verdict] for verdict in judgeable)
@@ -507,12 +666,12 @@ def reviewed(key, verdicts, vocabulary, groups):
     controls = [meta for meta in key.values() if meta["group"] == groups[1]]
     if controls and all("control_source" in meta for meta in controls):
         result["control_by_source"] = {
-            source: {"reviewed": sum(1 for review_id, meta in key.items()
+            source: {"reviewed": sum(1 for meta in key.values()
                                      if meta["group"] == groups[1] and meta["control_source"] == source
-                                     and review_id in verdicts),
-                     "positive": sum(vocabulary[verdicts[review_id]] for review_id, meta in key.items()
+                                     and meta["sample_key"] in verdicts),
+                     "positive": sum(vocabulary[verdicts[meta["sample_key"]]] for meta in key.values()
                                      if meta["group"] == groups[1] and meta["control_source"] == source
-                                     and review_id in verdicts)}
+                                     and meta["sample_key"] in verdicts)}
             for source in sorted({meta["control_source"] for meta in controls})}
     return result
 
@@ -540,7 +699,8 @@ def asof_check(source, groups, first):
 # -------------------------------------------------------------------- driver
 
 def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_verdicts=None,
-            run_verdicts=None, baseline_end=None, evaluation_start=None):
+            run_verdicts=None, baseline_end=None, evaluation_start=None, expected_p02_batch=None,
+            previous_interval_review=None, previous_interval_key=None):
     windows = resolve_windows(baseline_end, evaluation_start)
     starts = {name: week_number(span[0]) for name, span in windows.items()}
     stops = {name: week_number(span[1]) for name, span in windows.items()}
@@ -562,17 +722,38 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
     week_replay = replay(groups, found, first, last)
     cut_checks = [truncated_run(groups, full, starts[name]) for name in ("tuning", "evaluation")]
     asof = asof_check(p03_batch, groups, first)
-    entries, sampling = sample_intervals(groups, found, first, last, SEED, per_type=REVIEW_PER_TYPE)
+    pinned = None
+    pinned_evidence = None
+    if previous_interval_review is not None or previous_interval_key is not None:
+        if previous_interval_review is None or previous_interval_key is None:
+            raise ValueError("Previous interval review and key must be given together")
+        pinned = load_previous_sample(previous_interval_review, previous_interval_key)
+        pinned_evidence = {"review": {"file": Path(previous_interval_review).name,
+                                      "sha256": sha256_file(previous_interval_review)},
+                           "key": {"file": Path(previous_interval_key).name,
+                                   "sha256": sha256_file(previous_interval_key)}}
+    entries, sampling = sample_intervals(groups, found, first, last, SEED, per_type=REVIEW_PER_TYPE,
+                                         pinned=pinned)
     verdicts = {name: read_verdicts(path, VERDICTS[name]) for name, path in
                 (("intervals", interval_verdicts), ("runs", run_verdicts))}
     review_runs, scores = None, None
     if run_scores is not None:
-        table, scores = load_run_scores(run_scores)
+        table, scores = load_run_scores(run_scores, expected_p02_batch)
         review_runs, run_sampling = sample_runs(table, windows["evaluation"], SEED + 1, size=RUN_REVIEW)
 
+    for entry in entries:
+        entry["verdict"] = verdicts["intervals"].get(sample_key(entry, "I"), entry.get("verdict", ""))
+    if review_runs is not None:
+        for entry in review_runs:
+            entry["verdict"] = verdicts["runs"].get(sample_key(entry, "R"), entry.get("verdict", ""))
     files = BASE_FILES + (RUN_FILES if review_runs is not None else ())
     verdict_digests = {name: {"file": path.name, "sha256": sha256_file(path)} if path else None
                        for name, path in (("intervals", interval_verdicts), ("runs", run_verdicts))}
+    control_rows = [entry for entry in entries if entry["group"] == "control"]
+    control_bounds_ok = all(
+        week_number(date.fromisoformat(entry["window_end_week_utc"])) >= first
+        and week_number(date.fromisoformat(entry["window_start_week_utc"])) <= last
+        for entry in control_rows)
     checks = [
         {"name": "evaluation_window_inside_the_panel", "ok": stops["evaluation"] > last,
          "detail": {"windows": {name: [span[0].isoformat(), span[1].isoformat()]
@@ -586,6 +767,9 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
         {"name": "asof_prior_runs_agree_with_weeks", "ok": asof["mismatches"] in (None, 0),
          "detail": {"status": asof["status"], "workflows": asof.get("workflows_with_prior_runs"),
                     "mismatches": asof["mismatches"]}},
+        {"name": "control_windows_overlap_evaluation", "ok": control_bounds_ok,
+         "detail": {"controls": len(control_rows),
+                    "unavailable": sampling.get("control_unavailable", {})}},
     ]
     failed = [check["name"] for check in checks if not check["ok"]]
     if failed:
@@ -613,7 +797,7 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
                  "inputs": {"workflow_week": inventory[0],
                             "workflow_asof": {"path": ASOF_FILE, "sha256": asof["sha256"]},
                             "run_scores": scores, "lifecycle_intervals": delivered["outputs"][INTERVAL_FILE],
-                            "verdicts": verdict_digests},
+                            "previous_interval_sample": pinned_evidence, "verdicts": verdict_digests},
                  "config": FROZEN_CONFIG, "config_sha256": config_digest(FROZEN_CONFIG),
                  "code_sha256": code_digests(), "review_sizes": {"intervals_per_type": REVIEW_PER_TYPE,
                                                                  "runs": RUN_REVIEW},
@@ -635,7 +819,8 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
                    "lifecycle_batch": delivered["batch_id"], "config_sha256": config_digest(FROZEN_CONFIG),
                    "code": code_digests(), "seed": SEED, "windows": {name: list(map(str, span))
                                                                         for name, span in windows.items()},
-                   "verdicts": verdict_digests, "evaluation_round": EVALUATION_ROUND}
+                   "verdicts": verdict_digests, "previous_sample": pinned_evidence,
+                   "evaluation_round": EVALUATION_ROUND}
     batch_id = "p05-backtest-" + hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode()).hexdigest()
     target, reused = publish(output_root, batch_id, files, build)
     return target, reused
@@ -651,6 +836,11 @@ def main():
     parser.add_argument("--run-scores", type=Path, help="P05-T01 batch directory or its run_scores Parquet dataset")
     parser.add_argument("--interval-verdicts", type=Path, help="review_intervals.csv with the verdict column filled")
     parser.add_argument("--run-verdicts", type=Path, help="review_runs.csv with the verdict column filled")
+    parser.add_argument("--expect-p02-batch", help="expected P02 batch token recorded in the P05-T01 score manifest")
+    parser.add_argument("--previous-interval-review", type=Path,
+                        help="previous review_intervals.csv, to keep unchanged samples during a revision")
+    parser.add_argument("--previous-interval-key", type=Path,
+                        help="previous review_intervals_key.json, paired with --previous-interval-review")
     parser.add_argument("--baseline-end", help="first tuning week, a Monday (default 2026-03-30)")
     parser.add_argument("--evaluation-start", help="first evaluation week, a Monday (default 2026-06-29)")
     parser.add_argument("--report", type=Path, help="write the acceptance JSON here")
@@ -658,7 +848,8 @@ def main():
     try:
         target, reused = prepare(args.p03_batch, args.lifecycle_batch, args.output_root, args.run_scores,
                                  args.interval_verdicts, args.run_verdicts, args.baseline_end,
-                                 args.evaluation_start)
+                                 args.evaluation_start, args.expect_p02_batch,
+                                 args.previous_interval_review, args.previous_interval_key)
         fields = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
     except (OSError, ValueError, KeyError) as exc:
         parser.exit(1, f"P05-T03: {exc}\n")

@@ -211,6 +211,23 @@ score "$OUT/repeat" --partitions 17
 
 分别用 `hdfs dfs -get` 取回三个批次。在开发机将 `verify_scores` 的样本、全量、复跑参数指向导出目录，加 `--compare-local-full 本机全量批次目录`。程序逐键比跨版本业务字段，按 Worker、评分状态和原因核对落盘行数与清单。[集群验收](reports/p05/p05_t01_cluster_acceptance.json) · [HDFS 读回](reports/p05/p05_t01_hdfs_readback.json)
 
+### P05-T02/T03 生命周期区间与回放
+
+读取 P03 批次 `workflow_week.parquet`；T03 另读同批 `workflow_asof.parquet` 和 P05-T01 `run_scores`。只 `complete` 周参与检测，`partial` 只作端点，`before_first_observation`/`unknown` 中断连续性。样本/全量换 `--p03-batch`；相同输入复用批次。
+
+```sh
+P03=<P03 批次目录或 workflow_week.parquet>
+python -m ghawtrace.p05.lifecycle_pipeline --p03-batch "$P03" --output-root .local/p05-lifecycle \
+  --expect-p03 reports/p03/p03_t02_acceptance.json
+BATCH=<上一条输出的 batch_dir>
+python -m ghawtrace.p05.backtest --p03-batch "$P03" --lifecycle-batch "$BATCH" \
+  --output-root .local/p05-backtest --run-scores <P05-T01 批次> \
+  --expect-p02-batch app-20261125190005-0027_8644c332 \
+  --report reports/p05/p05_t03_acceptance.json
+```
+
+`lifecycle_intervals.parquet` 每段区间一行。`review_intervals.csv` 和 `review_runs.csv` 用 `sample_key` 绑定判读，结论经 `--interval-verdicts`/`--run-verdicts` 传回；报告含逐周回放、敏感性、低支持度、截尾和人工复核统计。[T02 报告](reports/p05/p05_t02_acceptance.json) · [T03 报告](reports/p05/p05_t03_acceptance.json)
+
 ### 教师脚本双分片抽查（可选）
 
 macOS/Linux 需 `pyarrow`、`pandas`、`unar`、教师脚本和 `runs.rar`。

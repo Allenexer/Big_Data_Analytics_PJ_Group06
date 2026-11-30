@@ -127,10 +127,18 @@ def sheet(target, name):
 
 
 def verdict_file(path, verdicts):
+    """Write a verdict CSV. Tuples are (review_id, verdict, note) or
+    (review_id, sample_key, verdict, note); the sample key defaults to the review ID."""
     with open(path, "w", newline="", encoding="utf-8-sig") as target:
         writer = csv.writer(target)
-        writer.writerow(["review_id", "verdict", "note"])
-        writer.writerows(verdicts)
+        writer.writerow(["review_id", "sample_key", "verdict", "note"])
+        for item in verdicts:
+            if len(item) == 3:
+                review_id, verdict, note = item
+                sample = review_id
+            else:
+                review_id, sample, verdict, note = item
+            writer.writerow([review_id, sample, verdict, note])
     return path
 
 
@@ -167,10 +175,10 @@ class Backtest(unittest.TestCase):
         self.assertEqual(backtest.wilson(0, 10), [0.0, 0.2775])
         self.assertEqual(backtest.wilson(10, 10), [0.7225, 1.0])
         self.assertEqual(backtest.wilson(5, 10), [0.2366, 0.7634])
-        key = {"I0001": {"group": "flagged", "control_source": None},
-               "I0002": {"group": "flagged", "control_source": None},
-               "I0003": {"group": "control", "control_source": "same_workflow"},
-               "I0004": {"group": "control", "control_source": "other_workflow"}}
+        key = {"I0001": {"sample_key": "I0001", "group": "flagged", "control_source": None},
+               "I0002": {"sample_key": "I0002", "group": "flagged", "control_source": None},
+               "I0003": {"sample_key": "I0003", "group": "control", "control_source": "same_workflow"},
+               "I0004": {"sample_key": "I0004", "group": "control", "control_source": "other_workflow"}}
         words = backtest.VERDICTS["intervals"]
         self.assertEqual(backtest.reviewed(key, {}, words, backtest.GROUPS["intervals"]), {"status": "awaiting_verdicts"})
         result = backtest.reviewed(key, {"I0001": "real_change", "I0002": "normal_rhythm", "I0003": "real_change"},
@@ -186,10 +194,16 @@ class Backtest(unittest.TestCase):
                           {"reviewed": 1, "positive": 1, "share": 1.0, "wilson_95": [0.2065, 1.0]}))
         self.assertEqual(result["judgeable_difference"], -0.5)
         self.assertIsNone(backtest.reviewed(key, {"I0001": "real_change"}, words, backtest.GROUPS["intervals"])["difference"])
-        with self.assertRaisesRegex(ValueError, "not in the sheet"):
+        distinct = {"I0001": {"sample_key": "s1", "group": "flagged", "control_source": None},
+                    "I0002": {"sample_key": "s2", "group": "control", "control_source": "same_workflow"}}
+        by_source = backtest.reviewed(distinct, {"s1": "real_change", "s2": "real_change"}, words,
+                                      backtest.GROUPS["intervals"])
+        self.assertEqual(by_source["control_by_source"]["same_workflow"], {"reviewed": 1, "positive": 1})
+        with self.assertRaisesRegex(ValueError, "samples that are not in the sheet"):
             backtest.reviewed(key, {"I9999": "real_change"}, words, backtest.GROUPS["intervals"])
-        self.assertEqual(backtest.reviewed({"R0001": {"group": "high_score"}}, {}, backtest.VERDICTS["runs"],
-                                            backtest.GROUPS["runs"]), {"status": "awaiting_verdicts"})
+        self.assertEqual(backtest.reviewed({"R0001": {"sample_key": "run:1", "group": "high_score"}}, {},
+                                            backtest.VERDICTS["runs"], backtest.GROUPS["runs"]),
+                         {"status": "awaiting_verdicts"})
 
     def test_verdict_files(self):
         path = verdict_file(self.root / "v.csv", [("I0001", "real_change", ""), ("I0002", "", "skip blank"),
@@ -198,6 +212,14 @@ class Backtest(unittest.TestCase):
                          {"I0001": "real_change", "I0003": "insufficient_evidence"})
         with self.assertRaisesRegex(ValueError, "Unknown verdict 'maybe' on line 3"):
             backtest.read_verdicts(verdict_file(path, [("I0001", "real_change", ""), ("I0002", "maybe", "")]),
+                                   backtest.VERDICTS["intervals"])
+        with self.assertRaisesRegex(ValueError, "Duplicate sample_key"):
+            backtest.read_verdicts(verdict_file(path, [("I0001", "same", "real_change", ""),
+                                                       ("I0002", "same", "normal_rhythm", "")]),
+                                   backtest.VERDICTS["intervals"])
+        with self.assertRaisesRegex(ValueError, "Duplicate review_id"):
+            backtest.read_verdicts(verdict_file(path, [("I0001", "a", "real_change", ""),
+                                                       ("I0001", "b", "normal_rhythm", "")]),
                                    backtest.VERDICTS["intervals"])
         self.assertEqual(backtest.read_verdicts(None, backtest.VERDICTS["intervals"]), {})
 
@@ -229,6 +251,15 @@ class Backtest(unittest.TestCase):
         self.assertEqual((table.num_rows, info["parquet_files"], info["manifest"]), (600, 2, None))
         with self.assertRaisesRegex(ValueError, "Only"):
             backtest.sample_runs(table, backtest.WINDOWS["baseline"], 1, size=500)
+        good = score_batch(self.root / "good")
+        self.assertEqual(backtest.load_run_scores(good, "p02-unit")[1]["rows"], 600)
+        with self.assertRaisesRegex(ValueError, "differ from the P05-T01 manifest"):
+            changed = score_batch(self.root / "changed")
+            (changed / "manifest.json").write_text(json.dumps({"status": "success", "rows": 999,
+                                                                "unique_runs": 999, "time_type": "timestamp"}))
+            backtest.load_run_scores(changed)
+        with self.assertRaisesRegex(ValueError, "not built from the expected P02 batch"):
+            backtest.load_run_scores(good, "p02-other")
         broken = score_batch(self.root / "broken")
         pq.write_table(table.drop_columns(["mad_seconds"]), broken / "run_scores" / "part-00000.parquet")
         with self.assertRaisesRegex(ValueError, "lack the columns \\['mad_seconds'\\]"):
@@ -254,14 +285,51 @@ class Backtest(unittest.TestCase):
         self.assertEqual(summary["control_unavailable"], {})
         for control in (entry for entry in entries if entry["group"] == "control"):
             self.assertIn(control["control_source"], ("same_workflow", "other_workflow"))
+            start_week = week_number(date.fromisoformat(control["window_start_week_utc"]))
+            end_week = week_number(date.fromisoformat(control["window_end_week_utc"]))
+            self.assertGreaterEqual(end_week, first)
+            self.assertLessEqual(start_week, last)
             rows = groups[control["repo_id"], control["workflow_path"]]
-            begin = week_number(date.fromisoformat(control["window_start_week_utc"])) - rows[0][0]
+            begin = start_week - rows[0][0]
             window = rows[begin:begin + control["length_weeks"]]
             self.assertEqual([count for _, state, count in window], [int(value) for value in control["runs_window"].split(",")])
             self.assertTrue(all(state == "complete" for _, state, _ in window))
             self.assertFalse(any(row["detection_status"] == "detected" and row["interval_type"] in backtest.ALARM_TYPES
                                  and row["start"] <= window[-1][0] and row["end"] >= window[0][0]
                                  for repo, path, row in found if (repo, path) == (control["repo_id"], control["workflow_path"])))
+
+    def test_control_window_rejects_out_of_period_and_pinned_verdicts_survive(self):
+        early = [(BASE + week, "complete", 1) for week in range(10)]
+        self.assertIsNone(backtest.control_window(early, [], 4, random.Random(1),
+                                                  first=EVALUATION, last=BASE + 57))
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p3", workflows)
+        groups, _ = read_panel(p03)
+        found, _ = scan(groups)
+        first, last = EVALUATION, BASE + 57
+        entries, _ = backtest.sample_intervals(groups, found, first, last, backtest.SEED, per_type=3)
+        pinned = []
+        for entry in entries:
+            pinned.append({name: entry[name] for name in
+                           ("repo_id", "workflow_path", "group", "type", "control_source",
+                            "window_start_week_utc", "window_end_week_utc")}
+                          | {"verdict": "real_change" if entry["group"] == "flagged" else "normal_rhythm"})
+        # Make one control end before the evaluation period; it must be replaced.
+        invalid = next(item for item in pinned if item["group"] == "control")
+        invalid["window_start_week_utc"] = FIRST_MONDAY.isoformat()
+        invalid["window_end_week_utc"] = (FIRST_MONDAY + timedelta(weeks=5)).isoformat()
+        rebuilt, summary = backtest.sample_intervals(groups, found, first, last, backtest.SEED, per_type=3,
+                                                    pinned=pinned)
+        flagged_new = [entry for entry in rebuilt if entry["group"] == "flagged"]
+        controls_new = [entry for entry in rebuilt if entry["group"] == "control"]
+        self.assertTrue(all(entry["verdict"] == "real_change" for entry in flagged_new))
+        self.assertTrue(any(entry["verdict"] == "normal_rhythm" for entry in controls_new))
+        self.assertTrue(any(entry["verdict"] == "" for entry in controls_new))  # replacement is unreviewed
+        self.assertGreaterEqual(summary["pinned_replaced"].get("dormancy", 0)
+                                + summary["pinned_replaced"].get("burst", 0), 1)
+        start = week_number(date.fromisoformat(invalid["window_start_week_utc"]))
+        end = week_number(date.fromisoformat(invalid["window_end_week_utc"]))
+        self.assertLess(end, first)
 
     def test_review_sheet_hides_the_groups(self):
         entries = [{"review_id": "", "group": "flagged", "run_id": 5, "note": "x"},
@@ -359,14 +427,18 @@ class Backtest(unittest.TestCase):
         flagged = sorted(review_id for review_id, meta in intervals_key.items() if meta["group"] == "flagged")
         controls = sorted(review_id for review_id, meta in intervals_key.items() if meta["group"] == "control")
         interval_verdicts = verdict_file(self.root / "intervals.csv", [
-            *( (review_id, "real_change" if index < len(flagged) // 2 else "normal_rhythm", "")
+            *( (review_id, intervals_key[review_id]["sample_key"],
+               "real_change" if index < len(flagged) // 2 else "normal_rhythm", "")
                for index, review_id in enumerate(flagged)),
-            *((review_id, "normal_rhythm", "") for review_id in controls[:-2])])
+            *((review_id, intervals_key[review_id]["sample_key"], "normal_rhythm", "")
+              for review_id in controls[:-2])])
         high = sorted(review_id for review_id, meta in runs_key.items() if meta["group"] == "high_score")
         rest = sorted(review_id for review_id, meta in runs_key.items() if meta["group"] == "random")
         run_verdicts = verdict_file(self.root / "runs.csv", [
-            *((review_id, "real_anomaly", "") for review_id in high[:-1]), (high[-1], "insufficient_evidence", ""),
-            (rest[0], "real_anomaly", ""), *((review_id, "normal", "") for review_id in rest[1:])])
+            *((review_id, runs_key[review_id]["sample_key"], "real_anomaly", "") for review_id in high[:-1]),
+            (high[-1], runs_key[high[-1]]["sample_key"], "insufficient_evidence", ""),
+            (rest[0], runs_key[rest[0]]["sample_key"], "real_anomaly", ""),
+            *((review_id, runs_key[review_id]["sample_key"], "normal", "") for review_id in rest[1:])])
         target, _ = backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores,
                                      interval_verdicts=interval_verdicts, run_verdicts=run_verdicts)
         manifest = self.manifest(target)
@@ -386,7 +458,7 @@ class Backtest(unittest.TestCase):
         self.assertNotIn("control_by_source", review["runs"])
         self.assertEqual(backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores,
                                           interval_verdicts=interval_verdicts, run_verdicts=run_verdicts)[1], True)
-        with self.assertRaisesRegex(ValueError, "not in the sheet"):
+        with self.assertRaisesRegex(ValueError, "samples that are not in the sheet"):
             backtest.prepare(p03, batch, self.root / "backtest",
                              interval_verdicts=verdict_file(self.root / "bad.csv", [("I9999", "real_change", "")]))
         with self.assertRaisesRegex(ValueError, "frozen configuration"):

@@ -13,7 +13,7 @@
 | P03-T02 集群画像 | PySpark 2 RDD 与 Python 2.7 标准库读固定清洗表，以 UTC 整数微秒在三台 Worker 双跑画像。每轮 24 个 gzip 分区含实际节点。PyArrow 按键比较 106 列的类型、空值、数值，浮点绝对/相对容差均 1e-12。 [复跑报告](reports/p03/p03_t02_repeat.json) |
 | P04 聚类（计划） | Spark 2 的 VectorAssembler、StandardScaler、KMeans 拟合多组 K 和种子，按原始单位解释质心与代表样本。Python 3 用 scikit-learn 在固定样本记录距离、缩放、轮廓系数、簇规模与跨种子 ARI。Spark ClusteringEvaluator 始于 2.3.0。[API](https://spark.apache.org/docs/latest/api/python/reference/api/pyspark.ml.evaluation.ClusteringEvaluator.html) · [聚类](https://spark.apache.org/docs/latest/ml-clustering.html) |
 | P05-T01 运行评分 | 按工作流重分区排序，用有界窗口精确算中位数、MAD、重试尾频。集群 Spark 2、本机 Spark 4 各双跑，跨版本逐键一致，独立复算 751 个目标。 [接口](#p05-scoring) |
-| P05-T02/T03 生命周期与回测（计划） | Spark SQL 周面板、持续性规则、时间回放。按工作流保留多段沉寂/恢复/突发的起止周与既往节律。已知变化点测延迟，稳定序列测误报，标出末端截尾。 |
+| P05-T02/T03 生命周期与回放 | PyArrow 读 P03 周面板，标准库按工作流单遍扫描；合成序列测延迟/误报，评估窗逐周回放真实面板。产物 `lifecycle_intervals` 保留多段沉寂、恢复、突发起止周与既往节律。 [口径](#p05-lifecycle) |
 | P06 日志指纹（计划） | 按仓库 TAR 分工，Python `tarfile/zipfile/io/re` 逐 ZIP 和成员读取，避免 driver 整批解压或收集全文。Parquet 记命中、有效行数、定位和解析状态，attempt 汇总到 run。 |
 | P07 联合评分（计划） | 在协调节点用 scikit-learn IsolationForest、pandas、DuckDB 处理约三万条有日志 run。同样本对比结构化与联合模型，将 `score_samples` 转为高分表异常。记录切分、种子、缺失率、排名和 Top-K 重合；移除相关日志特征组重训，回查原始证据。[接口](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html) |
 | P08/P09 演示与协作（计划） | DuckDB 查汇总表和索引，Streamlit/Plotly.py 按工作流、run、时间展示原型、时间线、排名、证据和无日志状态。Git 管理源码、文档。 [权限](AGENTS.md) |
@@ -44,6 +44,7 @@ P01 投影、P02 转码均取源表 19 列中的 13 列，保留 UTC 字符串�
 | 工作流 · `workflow_profile` | `repo_id, workflow_path` | [106 列及类型](ghawtrace/features.py)。取最小非负 workflow ID，记变体数/冲突。活动含 run 数、首末时间/周、跨度、活跃日数/率、活跃日日均及日峰值。六类结论及 other/unknown，跳过率、失败率、开放数。completed 尝试含已知数、总数、均值、最大值、重试数/率。耗时含已知/缺失/负/零计数，及有效秒数的均值、中位、P90、P99、最大。进行中、排队计活动、开放与耗时缺失。间隔含个数、均值、最小、中位、P90、最大秒数。24 小时占比、峰时及占比、熵、UTC 0–5 时占比；18 类事件及 other/unknown 占比、schedule/dispatch/webhook 占比、首位事件及占比、种类数、熵。比例 0–1，失败/重试/耗时/间隔各有 estimable 标志。 |
 | 事件 · `workflow_event_mix` | `repo_id, workflow_path, event` | 原始事件（缺失记 unknown）的 `run_count` 与 `run_share`，可回查画像比例。 |
 | 周 · `workflow_week` | `repo_id, workflow_path, week_start_utc` | 全输入首末 UTC 周连续网格（11,396 × 59），周一开始，七天半开。完整工作流出现前 `before_first_observation`（计数 null），此后采集首末周 `partial`，其余 `complete`（无 run 为 0）。非 cohort 锚点有观测周 `partial`，其余含出现前均 `unknown`（计数 null）。含 run 数、活跃日数、八类结论数、completed 重试数和有效耗时中位数、P90。 |
+| 区间 · `lifecycle_intervals` | `repo_id, workflow_path, interval_type, start_week_utc` | P05-T02。沉寂、恢复、突发各一行；`detection_status` 取 detected/below_threshold/low_support/spike。含起止周、报警周、延迟、`closed`/`right_censored`，沉寂带阈值与节律，恢复回链沉寂起止，突发带基线与峰值。下游只取 `detection_status='detected'`。 |
 | 截点 · `workflow_asof` | `repo_id, workflow_path, cutoff_id` | 窗口从当时最早可见 run 到 cutoff，天数为 `prior_window_days`。`n_prior_runs` 计截点前创建的 run；活跃日、日频率、间隔仅依创建时间。结论须 completed、非 null、最终更新严格早于 cutoff，所得 `n_prior_outcomes` 作跳过率分母，失败率用可见 success + failure。`n_prior_known_attempts` 为截点前已更新的 completed 中有效次数的 run 数，作重试率分母；耗时同样筛状态、更新时间，再取有效值。全局截点只出已出现工作流；显式指定已知键可在首个 run 前出冷启动行。不可估计记 null，以 `has_prior_runs/has_prior_outcomes` 标记。 |
 | attempt · `attempt_index`（现有）、`attempt_fingerprint`（P06 约定） | `run_id, attempt` | 索引含 `repo_id`、相对输入根的 `tar_path`、`tar_member`、`archive_bytes`。指纹将记 `parse_status`（parsed/no_target_member/failed）、`eligible_lines`、信号计数。已解析零命中记 0，未解析特征为 null。 |
 | 证据行 · `log_evidence`（P06 约定） | `run_id, attempt, member, line_no` | ZIP 成员原名，解码后从 1 起的原始行号，过滤保留原定位。一行多命中共用标签列表，展示脱敏摘录。 |
@@ -60,6 +61,9 @@ P01 六类锚点各取最小 run ID，可重叠。单次工作流按全表计，
 - **分母。** 跳过率 = skipped / 全部 run，失败率 = failure / (success + failure)。重试率取 completed 中尝试次数 ≥1 者，计其中 >1 的比例。零分母记 null。平台重跑次数为尝试次数减一，日志内部重试另计。间隔为相邻创建时间差，单 run 无间隔。耗时、间隔用精确线性插值分位数。
 - **活动与事件。** 事件、UTC 小时占比均除以工作流全部 run。`schedule_share` 取 schedule，`dispatch_share` 取 workflow_dispatch、repository_dispatch，其余有效事件归 webhook，unknown 单列。UTC 活跃日去重，跨度含首尾；活跃日率 = 活跃日数 / 跨度，活跃日日均 = run 数 / 活跃日数，日峰值取单日最大 run 数。
 - **覆盖。** 全量画像含 11,396 个工作流，课程日志覆盖其中 475 个。无归档、无目标步骤、已解析零命中分别编码。联合实验统一取两种模型均可用的 run。
+- **P05-T02/T03 输入。** 读 P03 `workflow_week`/`workflow_asof`；只 `complete` 周参与，`partial` 只作端点，未观测周中断连续性。评估窗逐周回放，人工复核按 `sample_key` 绑定样本；结果与限制见 [T03 报告](reports/p05/p05_t03_acceptance.json)。
+
+<a name="p05-lifecycle"></a>
 
 <a name="p05-scoring"></a>
 

@@ -131,27 +131,41 @@ def read_panel(source, count_column="run_count"):
 
 
 def upstream_evidence(source, inventory, expected_report=None):
-    """Tie the panel to the accepted P03 batch by digest, when a reference is available."""
+    """Tie the panel to the accepted P03 batch by digest.
+
+    An explicit acceptance report takes precedence over a manifest in the batch
+    directory: the P03 manifest records rows and bytes only, while the SHA-256 lives
+    in the acceptance report. A manifest without a digest is rejected rather than
+    ignored.
+    """
     folder = Path(source).resolve()
     folder = folder if folder.is_dir() else folder.parent
-    reference = None
-    for candidate in (folder / "manifest.json", Path(expected_report) if expected_report else None):
-        if candidate is not None and candidate.is_file():
-            reference = candidate
-            break
-    if reference is None:
-        return {"p03_batch": None, "verified": False, "reference": None}
+    if expected_report is not None:
+        reference = Path(expected_report).resolve()
+        if not reference.is_file():
+            raise ValueError(f"Expected P03 acceptance report not found: {reference}")
+    else:
+        reference = folder / "manifest.json"
+        if not reference.is_file():
+            return {"p03_batch": None, "verified": False, "reference": None}
     document = json.loads(reference.read_text(encoding="utf-8"))
     if reference.name == "manifest.json" and document.get("status") != "success":
         raise ValueError("P03 batch is not a successful batch")
+    outputs = document.get("outputs")
+    if not isinstance(outputs, dict):
+        raise ValueError(f"{reference.name} records no outputs")
     name = inventory[0]["path"]
-    if name not in document["outputs"]:
+    if name not in outputs:
         raise ValueError(f"{reference.name} records no digest for {name}")
-    recorded = document["outputs"][name]
+    recorded = outputs[name]
+    if "sha256" not in recorded:
+        raise ValueError(f"{reference.name} records no SHA-256; pass the accepted P03 report with --expect-p03")
     if recorded["sha256"] != inventory[0]["sha256"] or recorded["bytes"] != inventory[0]["bytes"]:
         raise ValueError(f"{name} differs from the digest recorded in {reference.name}")
-    return {"p03_batch": document.get("p03_batch") or document["batch_id"], "verified": True,
-            "reference": reference.name}
+    batch = document.get("p03_batch") or document.get("batch_id")
+    if not batch:
+        raise ValueError(f"{reference.name} records no P03 batch id")
+    return {"p03_batch": batch, "verified": True, "reference": reference.name}
 
 
 def intervals_to_table(found):

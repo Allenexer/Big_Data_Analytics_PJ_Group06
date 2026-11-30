@@ -18,7 +18,7 @@
     "status": "checked",
     "workflows_with_prior_runs": 7161
   },
-  "batch_id": "p05-backtest-abc5f2264e544e56331cbaa66f16a347b1fe047f6e81b1471856ae55b7e25c29",
+  "batch_id": "p05-backtest-c3ab174045d8936f59d3e4df75811ade6f6872dd7c577320872bb60c192d275b",
   "checks": [
     {
       "detail": {
@@ -75,13 +75,24 @@
       },
       "name": "asof_prior_runs_agree_with_weeks",
       "ok": true
+    },
+    {
+      "detail": {
+        "controls": 37,
+        "unavailable": {
+          "burst": 2,
+          "dormancy": 1
+        }
+      },
+      "name": "control_windows_overlap_evaluation",
+      "ok": true
     }
   ],
   "code_sha256": {
-    "backtest.py": "186f8673ca124fab226b0d7dac57125c8d9044b61f2df5391b7c4a514d542251",
+    "backtest.py": "fee0e033009a2b2aaa5706d8c045403304ba762e4a1f6890301d38b1e7afd209",
     "lifecycle.py": "955dcaabebe52c28d5f1ccf75a183f429ebc24258d4d3d3ac7ed47f5e6ff3d0c",
     "lifecycle_benchmark.py": "f7ea8b2d268c0448c0ca704d6c8563ff23c6daa8a6ab593be5cfaeb4bfccaa02",
-    "lifecycle_pipeline.py": "4833088f2c4f847d48a6d9ad16f1b0fe214aebefdc02863f6ff204d5e9ea8fd0"
+    "lifecycle_pipeline.py": "a2cf0d67fefd3f874639e4cd66ff7824e81f1e50900d806ea7c32ff3d0eec0db"
   },
   "config": {
     "baseline_active_weeks": 12,
@@ -177,23 +188,37 @@
       "bytes": 148788,
       "rows": 11044
     },
+    "previous_interval_sample": {
+      "key": {
+        "file": "p05_t03_interval_review_key.json",
+        "sha256": "2125cf30432af2f11746b9e46ae3d5211cb066072d6368fea5a461cfb802f315"
+      },
+      "review": {
+        "file": "p05_t03_interval_verdicts_v1.csv",
+        "sha256": "f9e0a1ae8169cb1bc30bd790e6286d1cd4fa34470893e77bd85745b7c0800da5"
+      }
+    },
     "run_scores": {
+      "expected_p02_batch": "app-20261125190005-0027_8644c332",
       "manifest": {
         "p02_batch": "app-20261125190005-0027_8644c332",
         "rows": 4112526,
-        "scorer_sha256": "b9431a1d00ea5ac6aea7e14eeaffb17749e3794ea8c761298fe5c6f538315d41"
+        "scorer_sha256": "b9431a1d00ea5ac6aea7e14eeaffb17749e3794ea8c761298fe5c6f538315d41",
+        "unique_runs": 4112526
       },
       "parquet_files": 24,
-      "sha256": "4bef2723fc12419297292a3a1bc7fd38cee252acdfdbfcf5a5b659f24db7050d"
+      "rows": 4112526,
+      "sha256": "4bef2723fc12419297292a3a1bc7fd38cee252acdfdbfcf5a5b659f24db7050d",
+      "unique_runs": 4112526
     },
     "verdicts": {
       "intervals": {
         "file": "p05_t03_interval_verdicts.csv",
-        "sha256": "d30a834b66bc406a1949164268b5878ff3fc006e3081f57bfba3c72f53ef0020"
+        "sha256": "2a1a76d200aecf9a3adca7b905d609dc19b9fda5f7277a4eacffd7e7c6a9332b"
       },
       "runs": {
         "file": "p05_t03_run_verdicts.csv",
-        "sha256": "4c905f63a0a9826d484e01ecf44e0c1eab1bc6d066baf27d1942502e81bc321f"
+        "sha256": "6dc16796d08d0c1fea0d15ac70759fcad0ec81da798bf2eb4f7989e34b82424c"
       }
     },
     "workflow_asof": {
@@ -239,46 +264,49 @@
   },
   "review": {
     "control_source": {
-      "other_workflow": 14,
-      "same_workflow": 26
+      "other_workflow": 5,
+      "same_workflow": 11
     },
-    "control_unavailable": {},
+    "control_unavailable": {
+      "burst": 2,
+      "dormancy": 1
+    },
     "intervals": {
       "control": {
         "counts": {
-          "insufficient_evidence": 26,
+          "insufficient_evidence": 20,
           "normal_rhythm": 11,
-          "real_change": 3
+          "real_change": 6
         },
         "judgeable": {
-          "positive": 3,
-          "reviewed": 14,
-          "share": 0.2143,
+          "positive": 6,
+          "reviewed": 17,
+          "share": 0.3529,
           "wilson_95": [
-            0.0757,
-            0.4759
+            0.1731,
+            0.587
           ]
         },
-        "positive": 3,
-        "reviewed": 40,
-        "sampled": 40,
-        "share": 0.075,
+        "positive": 6,
+        "reviewed": 37,
+        "sampled": 37,
+        "share": 0.1622,
         "wilson_95": [
-          0.0258,
-          0.1986
+          0.0765,
+          0.3114
         ]
       },
       "control_by_source": {
         "other_workflow": {
           "positive": 1,
-          "reviewed": 14
+          "reviewed": 16
         },
         "same_workflow": {
-          "positive": 2,
-          "reviewed": 26
+          "positive": 5,
+          "reviewed": 21
         }
       },
-      "difference": 0.8,
+      "difference": 0.7128,
       "flagged": {
         "counts": {
           "normal_rhythm": 5,
@@ -302,10 +330,18 @@
           0.9454
         ]
       },
-      "judgeable_difference": 0.6607,
+      "judgeable_difference": 0.5221,
       "status": "reviewed"
     },
     "per_type": 20,
+    "pinned_kept": {
+      "burst": 32,
+      "dormancy": 32
+    },
+    "pinned_replaced": {
+      "burst": 8,
+      "dormancy": 8
+    },
     "population_by_type": {
       "burst": 339,
       "dormancy": 1095
@@ -1419,7 +1455,7 @@
     }
   },
   "upstream": {
-    "lifecycle_batch": "p05-lifecycle-3ba79a0589d639b7b377396303d5bff8b4ab2818bc09a34be7695f37322d21aa",
+    "lifecycle_batch": "p05-lifecycle-9305ad861d2defe04983b0b1dafa7fffb8e20a90c6eaf4a6692c2bf6baa6624a",
     "p03_batch": "p03-76f186f28bf8fb2208a4b1af2faab4df8011073df778eab7bd3f995dee9063b2",
     "verified": true
   },
