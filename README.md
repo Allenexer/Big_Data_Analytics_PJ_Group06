@@ -6,7 +6,7 @@
 
 ## 当前可用内容
 
-P00–P03、P05-T01 已验收。P01 提供共用样本，P02 完成五节点盘点、清洗、分区实验和日志覆盖审计。P03 在三台 Worker 双跑，11,396 个工作流的 106 列画像与独立实现一致，含 59 个 UTC 周的四表已发布至 HDFS。P05-T01 在同一批次给 4,112,526 个 run 各留一行，两次集群全量与本机 Spark 4 逐键一致。[运行评分](#p05-run-scores) P05-T02 从周面板检测沉寂、恢复与突发区间，P05-T03 按周回放评估。两者已在一台 Windows 开发机的全量面板上复跑验证，T03 的区间人工复核已完成（80 个区间）；尚缺 P05-T01 分数表的 run 级复核，待刘陈昱确认后验收。[区间与回放](#p05-lifecycle)
+P00–P03、P05-T01 已验收。P01 提供共用样本，P02 完成五节点盘点、清洗、分区实验和日志覆盖审计。P03 在三台 Worker 双跑，11,396 个工作流的 106 列画像与独立实现一致，含 59 个 UTC 周的四表已发布至 HDFS。P05-T01 在同一批次给 4,112,526 个 run 各留一行，两次集群全量与本机 Spark 4 逐键一致。[运行评分](#p05-run-scores) P05-T02 从周面板检测沉寂、恢复与突发区间，P05-T03 按周回放评估。两者已在一台 Windows 开发机的全量面板上复跑验证，T03 的区间（80 个）和高分 run（100 个）人工复核均已完成，待刘陈昱确认后验收。[区间与回放](#p05-lifecycle)
 
 原件从课程群或组内共享目录按文件名获取。Git 保存代码和文档，本地或共享存储保存原件与数据批次。
 
@@ -235,7 +235,7 @@ python -m ghawtrace.p05.backtest --p03-batch "$P03" --lifecycle-batch "$BATCH" \
 
 **周区间的人工复核。** 在 `review_intervals.csv` 的 `verdict` 列填 `real_change`、`normal_rhythm`、`data_problem` 或 `insufficient_evidence`，另存后重跑第二个命令并加 `--interval-verdicts <另存的文件>`。报告给出每组结论分布、全样本比例、剔除证据不足后的可判断子集比例、Wilson 95% 区间和差值。2026-11-30 的 80 行复核结果在 [p05_t03_interval_verdicts.csv](reports/p05/p05_t03_interval_verdicts.csv)：全样本标记组 35/40、对照组 3/40，剔除证据不足后为 35/40 对 3/14。
 
-**高分 run 的人工复核。** 需要 P05-T01 的全量分数表，加 `--run-scores <P05-T01 批次目录或 run_scores 数据集>` 后另出 `review_runs.csv`，结论取 `real_anomaly`、`normal` 或 `insufficient_evidence`，用 `--run-verdicts` 传回。
+**高分 run 的人工复核。** 需要 P05-T01 的全量分数表，加 `--run-scores <P05-T01 批次目录或 run_scores 数据集>` 后另出 `review_runs.csv`，结论取 `real_anomaly`、`normal` 或 `insufficient_evidence`，用 `--run-verdicts` 传回。2026-11-30 的 100 行复核结果在 [p05_t03_run_verdicts.csv](reports/p05/p05_t03_run_verdicts.csv)：高分组 50/50、随机组 11/50 判真实异常；P05-T01 批次路径见[组内取表](#p05-run-scores)。
 
 **参数选择证据（补充，不修改冻结配置）。** 对 9 个参数的 36 个单参数替代值做扩展合成比较（208 周、每场景 400 个种子、15 个场景），并核对全量面板的调参起点覆盖率；沿用上面的 `P03`。判定只用合成标签与覆盖率，评估窗口只作描述；36 个候选无严格占优，冻结配置保持不变。[报告](reports/p05/p05_t03_parameter_evidence.json) · [口径](technology_stack.md#p05-lifecycle)
 

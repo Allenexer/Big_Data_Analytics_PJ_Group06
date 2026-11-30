@@ -18,7 +18,7 @@
     "status": "checked",
     "workflows_with_prior_runs": 7161
   },
-  "batch_id": "p05-backtest-81c2afb0fb0ffed3391d4a16319493ce1ecb56fac0c37864e0a6566f3db82095",
+  "batch_id": "p05-backtest-abc5f2264e544e56331cbaa66f16a347b1fe047f6e81b1471856ae55b7e25c29",
   "checks": [
     {
       "detail": {
@@ -177,13 +177,24 @@
       "bytes": 148788,
       "rows": 11044
     },
-    "run_scores": null,
+    "run_scores": {
+      "manifest": {
+        "p02_batch": "app-20261125190005-0027_8644c332",
+        "rows": 4112526,
+        "scorer_sha256": "b9431a1d00ea5ac6aea7e14eeaffb17749e3794ea8c761298fe5c6f538315d41"
+      },
+      "parquet_files": 24,
+      "sha256": "4bef2723fc12419297292a3a1bc7fd38cee252acdfdbfcf5a5b659f24db7050d"
+    },
     "verdicts": {
       "intervals": {
         "file": "p05_t03_interval_verdicts.csv",
         "sha256": "d30a834b66bc406a1949164268b5878ff3fc006e3081f57bfba3c72f53ef0020"
       },
-      "runs": null
+      "runs": {
+        "file": "p05_t03_run_verdicts.csv",
+        "sha256": "4c905f63a0a9826d484e01ecf44e0c1eab1bc6d066baf27d1942502e81bc321f"
+      }
     },
     "workflow_asof": {
       "path": "workflow_asof.parquet",
@@ -300,8 +311,55 @@
       "dormancy": 1095
     },
     "runs": {
-      "reason": "no --run-scores given: P05-T01 scores are required",
-      "status": "not_run"
+      "difference": 0.78,
+      "high_score": {
+        "counts": {
+          "real_anomaly": 50
+        },
+        "judgeable": {
+          "positive": 50,
+          "reviewed": 50,
+          "share": 1.0,
+          "wilson_95": [
+            0.9286,
+            1.0
+          ]
+        },
+        "positive": 50,
+        "reviewed": 50,
+        "sampled": 50,
+        "share": 1.0,
+        "wilson_95": [
+          0.9286,
+          1.0
+        ]
+      },
+      "judgeable_difference": 0.78,
+      "random": {
+        "counts": {
+          "normal": 39,
+          "real_anomaly": 11
+        },
+        "judgeable": {
+          "positive": 11,
+          "reviewed": 50,
+          "share": 0.22,
+          "wilson_95": [
+            0.1275,
+            0.3524
+          ]
+        },
+        "positive": 11,
+        "reviewed": 50,
+        "sampled": 50,
+        "share": 0.22,
+        "wilson_95": [
+          0.1275,
+          0.3524
+        ]
+      },
+      "scored_runs_in_window": 801897,
+      "status": "reviewed"
     }
   },
   "review_sizes": {
