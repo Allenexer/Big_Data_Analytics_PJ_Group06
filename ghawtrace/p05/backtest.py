@@ -488,12 +488,22 @@ def reviewed(key, verdicts, vocabulary, groups):
         judged = [verdicts[review_id] for review_id, meta in key.items()
                   if meta["group"] == group and review_id in verdicts]
         positive = sum(vocabulary[verdict] for verdict in judged)
+        judgeable = [verdict for verdict in judged if verdict != "insufficient_evidence"]
+        judgeable_positive = sum(vocabulary[verdict] for verdict in judgeable)
         result[group] = {"sampled": sum(meta["group"] == group for meta in key.values()),
                          "reviewed": len(judged), "positive": positive,
+                         "counts": dict(sorted(Counter(judged).items())),
                          "share": round(positive / len(judged), 4) if judged else None,
-                         "wilson_95": wilson(positive, len(judged))}
+                         "wilson_95": wilson(positive, len(judged)),
+                         "judgeable": {"reviewed": len(judgeable), "positive": judgeable_positive,
+                                       "share": round(judgeable_positive / len(judgeable), 4)
+                                       if judgeable else None,
+                                       "wilson_95": wilson(judgeable_positive, len(judgeable))}}
     shares = [result[group]["share"] for group in groups]
     result["difference"] = round(shares[0] - shares[1], 4) if None not in shares else None
+    judgeable_shares = [result[group]["judgeable"]["share"] for group in groups]
+    result["judgeable_difference"] = (round(judgeable_shares[0] - judgeable_shares[1], 4)
+                                      if None not in judgeable_shares else None)
     controls = [meta for meta in key.values() if meta["group"] == groups[1]]
     if controls and all("control_source" in meta for meta in controls):
         result["control_by_source"] = {
@@ -561,6 +571,8 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
         review_runs, run_sampling = sample_runs(table, windows["evaluation"], SEED + 1, size=RUN_REVIEW)
 
     files = BASE_FILES + (RUN_FILES if review_runs is not None else ())
+    verdict_digests = {name: {"file": path.name, "sha256": sha256_file(path)} if path else None
+                       for name, path in (("intervals", interval_verdicts), ("runs", run_verdicts))}
     checks = [
         {"name": "evaluation_window_inside_the_panel", "ok": stops["evaluation"] > last,
          "detail": {"windows": {name: [span[0].isoformat(), span[1].isoformat()]
@@ -600,7 +612,8 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
                               "lifecycle_batch": delivered["batch_id"]},
                  "inputs": {"workflow_week": inventory[0],
                             "workflow_asof": {"path": ASOF_FILE, "sha256": asof["sha256"]},
-                            "run_scores": scores, "lifecycle_intervals": delivered["outputs"][INTERVAL_FILE]},
+                            "run_scores": scores, "lifecycle_intervals": delivered["outputs"][INTERVAL_FILE],
+                            "verdicts": verdict_digests},
                  "config": FROZEN_CONFIG, "config_sha256": config_digest(FROZEN_CONFIG),
                  "code_sha256": code_digests(), "review_sizes": {"intervals_per_type": REVIEW_PER_TYPE,
                                                                  "runs": RUN_REVIEW},
@@ -617,8 +630,6 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
                  "environment": {"python": platform.python_version(), "pyarrow": pa.__version__,
                                  "numpy": np.__version__, "platform": platform.platform()}})
 
-    verdict_digests = {name: sha256_file(path) if path else None
-                       for name, path in (("intervals", interval_verdicts), ("runs", run_verdicts))}
     fingerprint = {"inputs": {"workflow_week": inventory[0]["sha256"], "workflow_asof": asof["sha256"],
                               "run_scores": scores and scores["sha256"]},
                    "lifecycle_batch": delivered["batch_id"], "config_sha256": config_digest(FROZEN_CONFIG),

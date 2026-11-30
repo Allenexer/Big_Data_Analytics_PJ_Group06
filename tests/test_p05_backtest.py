@@ -179,6 +179,12 @@ class Backtest(unittest.TestCase):
                           result["control"]["reviewed"], result["difference"], result["control_by_source"]),
                          (2, 1, 0.5, 1, -0.5, {"other_workflow": {"reviewed": 0, "positive": 0},
                                                "same_workflow": {"reviewed": 1, "positive": 1}}))
+        self.assertEqual((result["flagged"]["counts"], result["control"]["counts"]),
+                         ({"normal_rhythm": 1, "real_change": 1}, {"real_change": 1}))
+        self.assertEqual((result["flagged"]["judgeable"], result["control"]["judgeable"]),
+                         ({"reviewed": 2, "positive": 1, "share": 0.5, "wilson_95": [0.0945, 0.9055]},
+                          {"reviewed": 1, "positive": 1, "share": 1.0, "wilson_95": [0.2065, 1.0]}))
+        self.assertEqual(result["judgeable_difference"], -0.5)
         self.assertIsNone(backtest.reviewed(key, {"I0001": "real_change"}, words, backtest.GROUPS["intervals"])["difference"])
         with self.assertRaisesRegex(ValueError, "not in the sheet"):
             backtest.reviewed(key, {"I9999": "real_change"}, words, backtest.GROUPS["intervals"])
@@ -363,7 +369,11 @@ class Backtest(unittest.TestCase):
             (rest[0], "real_anomaly", ""), *((review_id, "normal", "") for review_id in rest[1:])])
         target, _ = backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores,
                                      interval_verdicts=interval_verdicts, run_verdicts=run_verdicts)
-        review = self.manifest(target)["review"]
+        manifest = self.manifest(target)
+        self.assertEqual((manifest["inputs"]["verdicts"]["intervals"]["file"],
+                          manifest["inputs"]["verdicts"]["intervals"]["sha256"]),
+                         (interval_verdicts.name, sha256_file(interval_verdicts)))
+        review = manifest["review"]
         self.assertEqual((review["intervals"]["flagged"]["reviewed"], review["intervals"]["flagged"]["positive"],
                           review["intervals"]["control"]["reviewed"], review["intervals"]["control"]["positive"],
                           review["intervals"]["difference"]),
