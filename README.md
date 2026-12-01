@@ -213,7 +213,20 @@ score "$OUT/repeat" --partitions 17
 
 ### P05-T02/T03 生命周期区间与回放
 
-读取 P03 批次 `workflow_week.parquet`；T03 另读同批 `workflow_asof.parquet` 和 P05-T01 `run_scores`。只 `complete` 周参与检测，`partial` 只作端点，`before_first_observation`/`unknown` 中断连续性。样本/全量换 `--p03-batch`；相同输入复用批次。
+读取 P03 批次 `workflow_week.parquet`；T03 另读同批 `workflow_asof.parquet` 和 P05-T01 `run_scores`。只 `complete` 周参与检测，`partial` 只作端点，`before_first_observation`/`unknown` 中断连续性。样本/全量换 `--p03-batch`；相同输入复用批次。T02/T03 与 `run_scores` 的 P02 批次必须一致。
+
+**样本口径。** 用 P01 747-run 样本生成 P03 样本后，T02 可跑出 22 个区间，仅用于冒烟；T03 的评估覆盖要求每个 workflow 的评估周都有记录，样本 P03 的 59 个 workflow-week 为 `unknown`，会在生成复核表前报 `The evaluation period is not fully observed through its last complete week`。样本 T03 不写正式报告。
+
+```sh
+P03_SAMPLE=$(python -m ghawtrace.feature_pipeline --runs-input "$BATCH" --output-root .local/p03-sample \
+  | python -c 'import json,sys; print(json.load(sys.stdin)["batch_dir"])')
+python -m ghawtrace.p05.lifecycle_pipeline --p03-batch "$P03_SAMPLE" --output-root .local/p05-lifecycle
+T02_SAMPLE=<上一条输出的 batch_dir>
+python -m ghawtrace.p05.backtest --p03-batch "$P03_SAMPLE" --lifecycle-batch "$T02_SAMPLE" \
+  --output-root .local/p05-backtest   # 预期非零退出：评估期覆盖不足
+```
+
+全量验收使用已验收 P03 批次和 `--expect-p03`，命令见下。
 
 ```sh
 P03=<P03 批次目录或 workflow_week.parquet>

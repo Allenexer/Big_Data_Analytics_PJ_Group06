@@ -345,6 +345,9 @@ def run_real(groups, stratum, config, windows):
     started = Counter((_window_of(row["start"], starts, stop), row["detection_status"])
                       for repo, workflow, row in found
                       if row["interval_type"] == "dormancy" and row["start"] <= stop)
+    low_support = [row for repo, workflow, row in found
+                   if row["interval_type"] == "dormancy" and row["detection_status"] == "low_support"]
+    evaluation_start = starts["evaluation"]
     keys = {name: {key_of(repo, workflow, row) for repo, workflow, row in found
                    if row["alarm"] is not None and _window_of(row["alarm"], starts, stop) == name}
             for name in ("baseline", "tuning", "evaluation")}
@@ -355,6 +358,13 @@ def run_real(groups, stratum, config, windows):
         "support": support,
         "silences_started": {f"{window}.{status}": count
                              for (window, status), count in sorted(started.items())},
+        "low_support": {
+            "all_period": len(low_support),
+            "started_at_evaluation_start_week": sum(
+                row["start"] == evaluation_start for row in low_support),
+            "covering_evaluation_start_week": sum(
+                row["start"] <= evaluation_start <= row["end"] for row in low_support),
+        },
         "coverage_counts": dict(sorted(stats.items())),
         "_keys": keys,
     }
@@ -474,7 +484,11 @@ def _selection_row(label, config, synthetic, real, prior_synthetic, prior_real):
         },
         "real": {
             "supported_workflows_at_tuning_start": real["support"]["tuning"]["supported"],
-            "silences_low_support_at_evaluation_start": real["coverage_counts"].get("zero_runs_low_support", 0),
+            "silences_low_support_all_period": real["low_support"]["all_period"],
+            "silences_low_support_started_at_evaluation_start_week":
+                real["low_support"]["started_at_evaluation_start_week"],
+            "silences_low_support_covering_evaluation_start_week":
+                real["low_support"]["covering_evaluation_start_week"],
             "alarms": real["alarms"],
             "alarms_by_stratum": real["alarms_by_stratum"],
             "silences_started": real["silences_started"],

@@ -41,7 +41,8 @@ def write_panel(folder, workflows):
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / WEEK_FILE
     pq.write_table(table, path)
-    (folder / "manifest.json").write_text(json.dumps({"batch_id": "p03-unit", "status": "success", "outputs": {
+    (folder / "manifest.json").write_text(json.dumps({"batch_id": "p03-unit", "status": "success",
+                                                     "p02_batch": "p02-unit", "outputs": {
         path.name: {"rows": table.num_rows, "bytes": path.stat().st_size, "sha256": sha256_file(path)}}}))
     return folder
 
@@ -713,7 +714,7 @@ class Backtest(unittest.TestCase):
         self.assertTrue(self.manifest(target)["checks"][4]["ok"])
         manifest_path = p03 / "manifest.json"
         original = copy.deepcopy(json.loads(manifest_path.read_text(encoding="utf-8")))
-        report = {"status": "success", "p03_batch": "p03-unit",
+        report = {"status": "success", "p03_batch": "p03-unit", "p02_batch": "p02-unit",
                   "outputs": original["outputs"]}
         report_path = self.root / "p03-report.json"
         report_path.write_text(json.dumps(report))
@@ -729,6 +730,51 @@ class Backtest(unittest.TestCase):
             backtest.prepare(p03, batch, self.root / "backtest")
         with self.assertRaisesRegex(ValueError, "workflow_asof differs from the P03 accepted digest"):
             backtest.prepare(p03, batch, self.root / "backtest", expected_p03_report=report_path)
+
+    def test_p03_and_t01_must_use_the_same_p02_batch(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        manifest_path = p03 / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["p02_batch"] = "p02-other"
+        manifest_path.write_text(json.dumps(manifest))
+        write_asof(p03, workflows)
+        scores = score_batch(self.root / "scores")
+        batch = deliver(p03, self.root / "lifecycle")[0]
+        with self.assertRaisesRegex(ValueError, "different P02 batches"):
+            backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
+
+    def test_p03_report_digest_ignores_line_endings(self):
+        path = self.root / "report.json"
+        path.write_bytes(b'{"status": "success"}\n')
+        first = backtest.normalized_sha256_file(path)
+        path.write_bytes(b'{"status": "success"}\r\n')
+        self.assertEqual(first, backtest.normalized_sha256_file(path))
+
+    def test_retained_control_source_is_recomputed_for_final_pair(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        groups, _ = read_panel(p03)
+        found, _ = scan(groups)
+        first, last = EVALUATION, BASE + 57
+        entries, _ = backtest.sample_intervals(groups, found, first, last, backtest.SEED, per_type=4)
+        pinned = []
+        for entry in entries:
+            item = {name: entry.get(name) for name in
+                    ("repo_id", "workflow_path", "group", "type", "control_source",
+                     "window_start_week_utc", "window_end_week_utc", "pair_id")}
+            if item["group"] == "control":
+                item["control_source"] = "same_workflow"  # deliberately stale old metadata
+            pinned.append(item)
+        rebuilt, _ = backtest.sample_intervals(groups, found, first, last, backtest.SEED, per_type=4,
+                                               pinned=pinned)
+        flagged = {entry["pair_id"]: (entry["repo_id"], entry["workflow_path"])
+                   for entry in rebuilt if entry["group"] == "flagged"}
+        controls = [entry for entry in rebuilt if entry["group"] == "control"]
+        expected = ["same_workflow" if (entry["repo_id"], entry["workflow_path"]) == flagged[entry["pair_id"]]
+                    else "other_workflow" for entry in controls]
+        self.assertTrue(any(value == "other_workflow" for value in expected))
+        self.assertEqual([entry["control_source"] for entry in controls], expected)
 
     def test_lifecycle_upstream_must_be_verified_and_same_batch(self):
         workflows = synthetic_panel()

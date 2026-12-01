@@ -313,7 +313,7 @@ def write_panel(folder, workflows, file=WEEK_FILE, skip=()):
 def accepted(path, table, batch_id):
     """A P03 manifest for the panel, as the real batch directory holds."""
     (path.parent / "manifest.json").write_text(json.dumps({
-        "batch_id": batch_id, "status": "success",
+        "batch_id": batch_id, "status": "success", "p02_batch": "p02-unit",
         "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
                                 "sha256": sha256_file(path)}}}), encoding="utf-8")
 
@@ -342,7 +342,8 @@ class LifecyclePipeline(unittest.TestCase):
         accepted(path, table, "p03-unit")
         target, reused, fields, cases = prepare(self.root / "p03", self.root / "out")
         self.assertEqual((reused, fields["upstream"]),
-                         (False, {"p03_batch": "p03-unit", "verified": True, "reference": "manifest.json"}))
+                         (False, {"p03_batch": "p03-unit", "verified": True, "reference": "manifest.json",
+                          "p02_batch": "p02-unit"}))
         self.assertEqual((fields["workflows"], fields["rows"], fields["intervals"]),
                          (4, 2, {"dormancy.detected": 1, "recovery.detected": 1}))
         self.assertEqual((fields["coverage"]["complete_weeks"], fields["coverage"]["active_weeks"]), (142, 108))
@@ -361,19 +362,40 @@ class LifecyclePipeline(unittest.TestCase):
                          ("success", "p05-lifecycle-", 2))
         self.assertEqual(prepare(self.root / "p03", self.root / "out")[1], True)
 
+    def test_upstream_evidence_changes_batch_identity(self):
+        table, path = write_panel(self.root / "p03", PANEL)
+        accepted(path, table, "p03-accepted")
+        manifest_path = path.parent / "manifest.json"
+        manifest_path.unlink()
+        first, first_reused, first_fields, _ = prepare(self.root / "p03", self.root / "out")
+        self.assertFalse(first_fields["upstream"]["verified"])
+        report = self.root / "accepted.json"
+        report.write_text(json.dumps({
+            "status": "success", "p03_batch": "p03-accepted", "p02_batch": "p02-unit",
+            "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
+                                    "sha256": sha256_file(path)}}}))
+        second, second_reused, second_fields, _ = prepare(self.root / "p03", self.root / "out",
+                                                          expected_report=report)
+        self.assertNotEqual(first, second)
+        self.assertTrue(second_fields["upstream"]["verified"])
+        stored = json.loads((second / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(stored["upstream"], second_fields["upstream"])
+        self.assertEqual(stored["upstream"]["p02_batch"], "p02-unit")
+        self.assertTrue(second_reused is False)
+
     def test_acceptance_report_cross_checks_the_manifest(self):
         table, path = write_panel(self.root / "p03", PANEL)
         accepted(path, table, "p03-accepted")
         report = self.root / "accepted.json"
         report.write_text(json.dumps({
-            "status": "success", "p03_batch": "p03-accepted",
+            "status": "success", "p03_batch": "p03-accepted", "p02_batch": "p02-unit",
             "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
                                     "sha256": sha256_file(path)}}}))
         fields = prepare(self.root / "p03", self.root / "out", expected_report=report)[2]
         self.assertEqual(fields["upstream"], {"p03_batch": "p03-accepted", "verified": True,
-                                              "reference": "accepted.json"})
+                                              "reference": "accepted.json", "p02_batch": "p02-unit"})
         report.write_text(json.dumps({
-            "status": "success", "p03_batch": "p03-other",
+            "status": "success", "p03_batch": "p03-other", "p02_batch": "p02-unit",
             "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
                                     "sha256": sha256_file(path)}}}))
         with self.assertRaisesRegex(ValueError, "batch_id differs"):
@@ -382,7 +404,7 @@ class LifecyclePipeline(unittest.TestCase):
         manifest["status"] = "failed"
         (path.parent / "manifest.json").write_text(json.dumps(manifest))
         report.write_text(json.dumps({
-            "status": "success", "p03_batch": "p03-accepted",
+            "status": "success", "p03_batch": "p03-accepted", "p02_batch": "p02-unit",
             "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
                                     "sha256": sha256_file(path)}}}))
         with self.assertRaisesRegex(ValueError, "manifest is not successful"):
@@ -396,7 +418,7 @@ class LifecyclePipeline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no SHA-256"):
             prepare(path, self.root / "out")
         report = self.root / "accepted.json"
-        report.write_text(json.dumps({"status": "success", "p03_batch": "p03-accepted", "outputs": {
+        report.write_text(json.dumps({"status": "success", "p03_batch": "p03-accepted", "p02_batch": "p02-unit", "outputs": {
             path.name: {"rows": table.num_rows, "bytes": path.stat().st_size, "sha256": sha256_file(path)}}}))
         self.assertEqual(prepare(path, self.root / "out", expected_report=report)[2]["upstream"]["p03_batch"],
                          "p03-accepted")
@@ -404,14 +426,15 @@ class LifecyclePipeline(unittest.TestCase):
     def test_loose_panel_needs_a_reference_to_be_verified(self):
         table, path = write_panel(self.root / "p03", PANEL, file="loose.parquet")
         self.assertEqual(prepare(path, self.root / "out")[2]["upstream"],
-                         {"p03_batch": None, "verified": False, "reference": None})
+                         {"p03_batch": None, "verified": False, "reference": None, "p02_batch": None})
         report = self.root / "accepted.json"
         meta = {"rows": table.num_rows, "bytes": path.stat().st_size, "sha256": sha256_file(path)}
-        report.write_text(json.dumps({"status": "success", "p03_batch": "p03-accepted",
+        report.write_text(json.dumps({"status": "success", "p03_batch": "p03-accepted", "p02_batch": "p02-unit",
                                       "outputs": {path.name: meta}}))
         self.assertEqual(prepare(path, self.root / "out", expected_report=report)[2]["upstream"],
-                         {"p03_batch": "p03-accepted", "verified": True, "reference": "accepted.json"})
-        report.write_text(json.dumps({"status": "success", "p03_batch": "p03-accepted",
+                         {"p03_batch": "p03-accepted", "verified": True, "reference": "accepted.json",
+                          "p02_batch": "p02-unit"})
+        report.write_text(json.dumps({"status": "success", "p03_batch": "p03-accepted", "p02_batch": "p02-unit",
                                       "outputs": {path.name: {**meta, "sha256": "0" * 64}}}))
         with self.assertRaisesRegex(ValueError, "differs from the digest"):
             prepare(path, self.root / "out", expected_report=report)
@@ -428,11 +451,11 @@ class LifecyclePipeline(unittest.TestCase):
 
     def test_stored_batch_must_match_a_fresh_run(self):
         write_panel(self.root / "p03", PANEL)
-        target, _, _, _ = prepare(self.root / "p03", self.root / "out")
+        target, _, fields, _ = prepare(self.root / "p03", self.root / "out")
         (target / "manifest.json").unlink()
         with self.assertRaisesRegex(ValueError, "valid completed batch"):
             prepare(self.root / "p03", self.root / "out")
-        manifest = {"batch_id": target.name, "status": "success", "outputs": {}}
+        manifest = {"batch_id": target.name, "status": "success", "upstream": fields["upstream"], "outputs": {}}
 
         def store(content):
             file = target / INTERVAL_FILE

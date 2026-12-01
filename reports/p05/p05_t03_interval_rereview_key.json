@@ -1,0 +1,329 @@
+{
+  "review_id": {
+    "X0001": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "7833168|.github/workflows/flaky-test-fixer.lock.yml|burst|2026-07-06|2026-08-17",
+      "sample_key": "7833168|.github/workflows/flaky-test-fixer.lock.yml|burst|2026-07-06|2026-08-17",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-17",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "X0002": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "pair_id": "1172852535|.github/workflows/doc-freshness-check.lock.yml|burst|2026-07-06|2026-07-13",
+      "sample_key": "1172852535|.github/workflows/doc-freshness-check.lock.yml|burst|2026-08-31|2026-09-07",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-07",
+      "window_start_week_utc": "2026-08-31"
+    },
+    "X0003": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "1237300465|.github/workflows/daily-repo-status.lock.yml|dormancy|2026-08-24|2026-09-14",
+      "sample_key": "1237300465|.github/workflows/daily-repo-status.lock.yml|dormancy|2026-08-24|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "X0004": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "1036865607|.github/workflows/plan.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "sample_key": "1036865607|.github/workflows/plan.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "X0005": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "774121005|.github/workflows/docs-sync.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "sample_key": "1060046064|.github/workflows/hipblaslt-doc-agent.lock.yml|dormancy|2026-06-29|2026-08-10",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-08-10",
+      "window_start_week_utc": "2026-06-29"
+    },
+    "X0006": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "pair_id": "49417923|.github/workflows/repo-assist.lock.yml|burst|2026-07-06|2026-07-13",
+      "sample_key": "49417923|.github/workflows/repo-assist.lock.yml|burst|2026-09-07|2026-09-14",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-09-07"
+    },
+    "X0007": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "7833168|.github/workflows/reviewer-codex.lock.yml|burst|2026-06-22|2026-07-20",
+      "sample_key": "7833168|.github/workflows/reviewer-codex.lock.yml|burst|2026-06-22|2026-07-20",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-20",
+      "window_start_week_utc": "2026-06-22"
+    },
+    "X0008": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "7833168|.github/workflows/reviewer-claude.lock.yml|burst|2026-07-06|2026-09-14",
+      "sample_key": "7833168|.github/workflows/reviewer-claude.lock.yml|burst|2026-07-06|2026-09-14",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "X0009": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "1201025471|.github/workflows/issue-triage.lock.yml|dormancy|2026-07-06|2026-09-14",
+      "sample_key": "1158355782|.github/workflows/weekly-issue-summary.lock.yml|dormancy|2026-07-06|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "X0010": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "1012578964|.github/workflows/mcp-server-validation.lock.yml|burst|2026-06-29|2026-07-20",
+      "sample_key": "1012578964|.github/workflows/mcp-server-validation.lock.yml|burst|2026-06-29|2026-07-20",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-20",
+      "window_start_week_utc": "2026-06-29"
+    },
+    "X0011": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "718758515|.github/workflows/milestone-changelog.lock.yml|dormancy|2026-07-06|2026-09-14",
+      "sample_key": "718758515|.github/workflows/milestone-changelog.lock.yml|dormancy|2026-07-06|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "X0012": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "774121005|.github/workflows/docs-sync.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "sample_key": "774121005|.github/workflows/docs-sync.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "X0013": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "1036865607|.github/workflows/plan.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "sample_key": "1201303633|.github/workflows/daily-secrets-analysis.lock.yml|dormancy|2026-07-20|2026-08-31",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-08-31",
+      "window_start_week_utc": "2026-07-20"
+    },
+    "X0014": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "1150461293|.github/workflows/markdown-table-validator.lock.yml|dormancy|2026-07-13|2026-08-24",
+      "sample_key": "674983685|.github/workflows/issue-classifier.lock.yml|dormancy|2026-06-29|2026-08-10",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-08-10",
+      "window_start_week_utc": "2026-06-29"
+    },
+    "X0015": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "1172852535|.github/workflows/doc-freshness-check.lock.yml|burst|2026-07-06|2026-07-13",
+      "sample_key": "1172852535|.github/workflows/doc-freshness-check.lock.yml|burst|2026-07-06|2026-07-13",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-13",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "X0016": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "1157207225|.github/workflows/sync-upstream-agents.lock.yml|dormancy|2026-07-27|2026-09-14",
+      "sample_key": "1157207225|.github/workflows/sync-upstream-agents.lock.yml|dormancy|2026-07-27|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-27"
+    },
+    "X0017": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "7833168|.github/workflows/reviewer-claude.lock.yml|burst|2026-07-06|2026-09-14",
+      "sample_key": "1167050246|.github/workflows/linter-miner.lock.yml|burst|2026-06-29|2026-09-07",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-07",
+      "window_start_week_utc": "2026-06-29"
+    },
+    "X0018": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "1157207225|.github/workflows/sync-upstream-agents.lock.yml|dormancy|2026-07-27|2026-09-14",
+      "sample_key": "1243059439|.github/workflows/daily-repo-status.lock.yml|dormancy|2026-07-27|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-27"
+    },
+    "X0019": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "1237300465|.github/workflows/daily-repo-status.lock.yml|dormancy|2026-08-24|2026-09-14",
+      "sample_key": "1332969308|.github/workflows/daily-compiler-quality.lock.yml|dormancy|2026-08-24|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "X0020": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "456789300|.github/workflows/ci-status-main.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "sample_key": "456789300|.github/workflows/ci-status-main.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "X0021": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "1150461293|.github/workflows/markdown-table-validator.lock.yml|dormancy|2026-07-13|2026-08-24",
+      "sample_key": "1150461293|.github/workflows/markdown-table-validator.lock.yml|dormancy|2026-07-13|2026-08-24",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-08-24",
+      "window_start_week_utc": "2026-07-13"
+    },
+    "X0022": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "65080725|.github/workflows/build-failure-analysis.lock.yml|burst|2026-07-13|2026-09-14",
+      "sample_key": "65080725|.github/workflows/build-failure-analysis.lock.yml|burst|2026-07-13|2026-09-14",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-13"
+    },
+    "X0023": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "1158612711|.github/workflows/pr-sous-chef.lock.yml|burst|2026-08-03|2026-09-14",
+      "sample_key": "1158612711|.github/workflows/pr-sous-chef.lock.yml|burst|2026-08-03|2026-09-14",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "X0024": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "pair_id": "493822714|.github/workflows/autofix.lock.yml|burst|2026-08-24|2026-08-31",
+      "sample_key": "493822714|.github/workflows/autofix.lock.yml|burst|2026-09-07|2026-09-14",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-09-07"
+    },
+    "X0025": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "65080725|.github/workflows/build-failure-analysis.lock.yml|burst|2026-07-13|2026-09-14",
+      "sample_key": "1268873803|.github/workflows/layout-spec-maintainer.lock.yml|burst|2026-07-13|2026-09-14",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-13"
+    },
+    "X0026": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "pair_id": "1012578964|.github/workflows/mcp-server-validation.lock.yml|burst|2026-06-29|2026-07-20",
+      "sample_key": "1012578964|.github/workflows/mcp-server-validation.lock.yml|burst|2026-08-24|2026-09-14",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "X0027": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "7833168|.github/workflows/flaky-test-fixer.lock.yml|burst|2026-07-06|2026-08-17",
+      "sample_key": "1012578964|.github/workflows/knowledge-graph-validation.lock.yml|burst|2026-06-29|2026-08-10",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-10",
+      "window_start_week_utc": "2026-06-29"
+    },
+    "X0028": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "1158612711|.github/workflows/pr-sous-chef.lock.yml|burst|2026-08-03|2026-09-14",
+      "sample_key": "1160005632|.github/workflows/weekly-security-check.lock.yml|burst|2026-07-27|2026-09-07",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-07",
+      "window_start_week_utc": "2026-07-27"
+    },
+    "X0029": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "493822714|.github/workflows/autofix.lock.yml|burst|2026-08-24|2026-08-31",
+      "sample_key": "493822714|.github/workflows/autofix.lock.yml|burst|2026-08-24|2026-08-31",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-31",
+      "window_start_week_utc": "2026-08-24"
+    },
+    "X0030": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "1201025471|.github/workflows/issue-triage.lock.yml|dormancy|2026-07-06|2026-09-14",
+      "sample_key": "1201025471|.github/workflows/issue-triage.lock.yml|dormancy|2026-07-06|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "X0031": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "7833168|.github/workflows/reviewer-codex.lock.yml|burst|2026-06-22|2026-07-20",
+      "sample_key": "1169668427|.github/workflows/super-linter.lock.yml|burst|2026-07-06|2026-08-03",
+      "type": "burst",
+      "window_end_week_utc": "2026-08-03",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "X0032": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "456789300|.github/workflows/ci-status-main.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "sample_key": "1036865607|.github/workflows/example-failure-category-filter.lock.yml|dormancy|2026-08-03|2026-09-14",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-08-03"
+    },
+    "X0033": {
+      "control_source": "other_workflow",
+      "group": "control",
+      "pair_id": "718758515|.github/workflows/milestone-changelog.lock.yml|dormancy|2026-07-06|2026-09-14",
+      "sample_key": "1077889760|.github/workflows/pelis-agent-factory-advisor.lock.yml|dormancy|2026-06-29|2026-09-07",
+      "type": "dormancy",
+      "window_end_week_utc": "2026-09-07",
+      "window_start_week_utc": "2026-06-29"
+    },
+    "X0034": {
+      "control_source": "same_workflow",
+      "group": "control",
+      "pair_id": "2928944|.github/workflows/sdk-build-repair.lock.yml|burst|2026-09-07|2026-09-14",
+      "sample_key": "2928944|.github/workflows/sdk-build-repair.lock.yml|burst|2026-07-06|2026-07-13",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-13",
+      "window_start_week_utc": "2026-07-06"
+    },
+    "X0035": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "2928944|.github/workflows/sdk-build-repair.lock.yml|burst|2026-09-07|2026-09-14",
+      "sample_key": "2928944|.github/workflows/sdk-build-repair.lock.yml|burst|2026-09-07|2026-09-14",
+      "type": "burst",
+      "window_end_week_utc": "2026-09-14",
+      "window_start_week_utc": "2026-09-07"
+    },
+    "X0036": {
+      "control_source": null,
+      "group": "flagged",
+      "pair_id": "49417923|.github/workflows/repo-assist.lock.yml|burst|2026-07-06|2026-07-13",
+      "sample_key": "49417923|.github/workflows/repo-assist.lock.yml|burst|2026-07-06|2026-07-13",
+      "type": "burst",
+      "window_end_week_utc": "2026-07-13",
+      "window_start_week_utc": "2026-07-06"
+    }
+  },
+  "seed": 20261131
+}

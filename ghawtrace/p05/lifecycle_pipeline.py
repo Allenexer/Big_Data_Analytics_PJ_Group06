@@ -171,6 +171,7 @@ def upstream_evidence(source, inventory, expected_report=None):
         if not batch:
             raise ValueError("P03 acceptance report records no p03_batch")
         reference = report_path.name
+        p02 = report.get("p02_batch")
     elif manifest is not None:
         recorded = manifest["outputs"][name]
         if "sha256" not in recorded:
@@ -181,8 +182,9 @@ def upstream_evidence(source, inventory, expected_report=None):
         if not batch:
             raise ValueError("P03 manifest records no batch_id")
         reference = "manifest.json"
+        p02 = manifest.get("p02_batch")
     else:
-        return {"p03_batch": None, "verified": False, "reference": None}
+        return {"p03_batch": None, "verified": False, "reference": None, "p02_batch": None}
     if report is not None and manifest is not None:
         if manifest.get("batch_id") != batch:
             raise ValueError("P03 manifest batch_id differs from the acceptance report p03_batch")
@@ -191,7 +193,11 @@ def upstream_evidence(source, inventory, expected_report=None):
             raise ValueError("P03 manifest lacks rows or bytes for the weekly panel")
         if shared["rows"] != recorded["rows"] or shared["bytes"] != recorded["bytes"]:
             raise ValueError("P03 manifest rows or bytes differ from the acceptance report")
-    return {"p03_batch": batch, "verified": True, "reference": reference}
+        if shared.get("sha256") and shared["sha256"] != recorded["sha256"]:
+            raise ValueError("P03 manifest and acceptance report disagree on the weekly panel SHA-256")
+        if manifest.get("p02_batch") and p02 and manifest["p02_batch"] != p02:
+            raise ValueError("P03 manifest and acceptance report disagree on the P02 batch")
+    return {"p03_batch": batch, "verified": True, "reference": reference, "p02_batch": p02}
 
 
 def intervals_to_table(found):
@@ -384,8 +390,10 @@ def prepare(source, output_root, count_column="run_count", expected_report=None,
     """
     groups, inventory = read_panel(source, count_column)
     code = {name: sha256_file(Path(__file__).parent / name) for name in CODE_FILES}
+    upstream = upstream_evidence(source, inventory, expected_report)
     fingerprint = json.dumps({"inputs": inventory, "count_column": count_column,
-                              "config_sha256": config_digest(config), "code": code}, sort_keys=True).encode()
+                              "config_sha256": config_digest(config), "code": code,
+                              "upstream": upstream}, sort_keys=True).encode()
     batch_id = "p05-lifecycle-" + hashlib.sha256(fingerprint).hexdigest()
     found, stats = scan(groups, config)
     if not stats["complete_weeks"]:
@@ -401,7 +409,7 @@ def prepare(source, output_root, count_column="run_count", expected_report=None,
     boundary = Counter((row["interval_type"], row["boundary"]) for _, _, row in found if row["boundary"])
     fields = {
         "task": "P05-T02", "interface_version": INTERFACE_VERSION,
-        "upstream": upstream_evidence(source, inventory, expected_report),
+        "upstream": upstream,
         "inputs": inventory, "count_column": count_column, "config": config,
         "config_sha256": config_digest(config), "code_sha256": code,
         "workflows": len(groups), "rows": table.num_rows,
@@ -418,6 +426,9 @@ def prepare(source, output_root, count_column="run_count", expected_report=None,
 
     target, reused = publish(output_root, batch_id, OUTPUT_FILES, build)
     if reused:
+        stored_manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+        if stored_manifest.get("upstream") != upstream:
+            raise ValueError("Stored lifecycle batch records different P03 upstream evidence")
         try:
             stored = pq.read_table(target / INTERVAL_FILE)
         except pa.ArrowInvalid as exc:

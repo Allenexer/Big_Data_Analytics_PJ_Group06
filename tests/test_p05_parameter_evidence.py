@@ -153,6 +153,11 @@ class RealAndRows(unittest.TestCase):
         self.assertTrue(all(isinstance(key, tuple) and len(key) == 4 for key in result["_keys"]["evaluation"]))
         self.assertIn("baseline.dormancy", result["alarms"])
         self.assertTrue(result["silences_started"])
+        self.assertEqual(result["low_support"]["all_period"],
+                         result["coverage_counts"].get("zero_runs_low_support", 0))
+        self.assertEqual(set(result["low_support"]),
+                         {"all_period", "started_at_evaluation_start_week",
+                          "covering_evaluation_start_week"})
 
     def test_selection_row_shape(self):
         groups = {(1, "w.yml"): rows_of([7] * 58, first=0, tail=None)}
@@ -165,7 +170,10 @@ class RealAndRows(unittest.TestCase):
         for key in ("stable_false_alarms_per_workflow_year", "dormancy_recall", "dormancy_sparse_recall",
                     "burst_recall", "dormancy_truncated_detection_rate"):
             self.assertIn(key, row["synthetic"])
-        for key in ("supported_workflows_at_tuning_start", "alarms", "churn_vs_frozen"):
+        for key in ("supported_workflows_at_tuning_start", "alarms", "churn_vs_frozen",
+                    "silences_low_support_all_period",
+                    "silences_low_support_started_at_evaluation_start_week",
+                    "silences_low_support_covering_evaluation_start_week"):
             self.assertIn(key, row["real"])
         candidate = {**FROZEN_CONFIG, "min_count": 10}
         row = pe._selection_row("min_count=10", candidate, synthetic, real, synthetic, real)

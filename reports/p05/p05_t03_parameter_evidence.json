@@ -48,8 +48,8 @@
   "code_sha256": {
     "lifecycle.py": "955dcaabebe52c28d5f1ccf75a183f429ebc24258d4d3d3ac7ed47f5e6ff3d0c",
     "lifecycle_benchmark.py": "f7ea8b2d268c0448c0ca704d6c8563ff23c6daa8a6ab593be5cfaeb4bfccaa02",
-    "lifecycle_pipeline.py": "580095f9ae3cbfd4a4423ee9ef58d6b1304d33a40c4c90502088db0340f60b9d",
-    "parameter_evidence.py": "ad8f17374649d86efbc3616da730264625a6b995a2523bc8d3388019d7ad6641"
+    "lifecycle_pipeline.py": "8f09ab30c88bbf12b01c5604dafbd3b866d514e4f2f167d42dd12a9cba321660",
+    "parameter_evidence.py": "42f99d90a7043aa787be2231b32894038e1efd1a4882c7121c24c2671aaf4ef3"
   },
   "config_sha256": "0016cd2f175c7bacbeb68ff20d583140a0b8f695f66c7546664572345a8085ae",
   "dominating_candidates": [],
@@ -150,7 +150,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -289,7 +291,9 @@
               "evaluation_jaccard": 0.8825,
               "tuning_jaccard": 0.9592
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -426,7 +430,9 @@
               "evaluation_jaccard": 0.9246,
               "tuning_jaccard": 0.9798
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -563,7 +569,9 @@
               "evaluation_jaccard": 0.953,
               "tuning_jaccard": 0.9843
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -700,7 +708,9 @@
               "evaluation_jaccard": 0.9564,
               "tuning_jaccard": 0.996
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -837,7 +847,9 @@
               "evaluation_jaccard": 0.9498,
               "tuning_jaccard": 0.9921
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -973,7 +985,9 @@
               "evaluation_jaccard": 0.9438,
               "tuning_jaccard": 0.9908
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -1119,7 +1133,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -1257,7 +1273,9 @@
               "evaluation_jaccard": 0.9312,
               "tuning_jaccard": 0.9422
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 169,
               "baseline.detected": 206,
@@ -1395,7 +1413,9 @@
               "evaluation_jaccard": 0.9621,
               "tuning_jaccard": 0.9613
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 175,
               "baseline.detected": 200,
@@ -1533,7 +1553,9 @@
               "evaluation_jaccard": 0.9719,
               "tuning_jaccard": 0.965
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 175,
               "baseline.detected": 200,
@@ -1671,7 +1693,9 @@
               "evaluation_jaccard": 0.9861,
               "tuning_jaccard": 0.9743
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 177,
               "baseline.detected": 198,
@@ -1808,7 +1832,9 @@
               "evaluation_jaccard": 0.9668,
               "tuning_jaccard": 0.9921
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -1948,7 +1974,9 @@
               "evaluation_jaccard": 0.9524,
               "tuning_jaccard": 0.9835
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -2094,7 +2122,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -2232,7 +2262,9 @@
               "evaluation_jaccard": 0.9143,
               "tuning_jaccard": 0.9121
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 152,
               "baseline.detected": 223,
@@ -2370,7 +2402,9 @@
               "evaluation_jaccard": 0.9701,
               "tuning_jaccard": 0.9619
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 166,
               "baseline.detected": 209,
@@ -2508,7 +2542,9 @@
               "evaluation_jaccard": 0.9848,
               "tuning_jaccard": 0.9844
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 171,
               "baseline.detected": 204,
@@ -2647,7 +2683,9 @@
               "evaluation_jaccard": 0.9917,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -2786,7 +2824,9 @@
               "evaluation_jaccard": 0.9917,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -2931,7 +2971,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -3070,7 +3112,9 @@
               "evaluation_jaccard": 0.8385,
               "tuning_jaccard": 0.9117
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 173,
               "baseline.detected": 202,
@@ -3207,7 +3251,9 @@
               "evaluation_jaccard": 0.8439,
               "tuning_jaccard": 0.8841
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 184,
               "baseline.detected": 191,
@@ -3345,7 +3391,9 @@
               "evaluation_jaccard": 0.7674,
               "tuning_jaccard": 0.8392
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 187,
               "baseline.detected": 188,
@@ -3488,7 +3536,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -3626,7 +3676,9 @@
               "evaluation_jaccard": 0.9512,
               "tuning_jaccard": 0.9384
             },
-            "silences_low_support_at_evaluation_start": 4556,
+            "silences_low_support_all_period": 4556,
+            "silences_low_support_covering_evaluation_start_week": 2078,
+            "silences_low_support_started_at_evaluation_start_week": 88,
             "silences_started": {
               "baseline.below_threshold": 205,
               "baseline.detected": 211,
@@ -3763,7 +3815,9 @@
               "evaluation_jaccard": 0.8782,
               "tuning_jaccard": 0.8327
             },
-            "silences_low_support_at_evaluation_start": 5506,
+            "silences_low_support_all_period": 5506,
+            "silences_low_support_covering_evaluation_start_week": 2425,
+            "silences_low_support_started_at_evaluation_start_week": 106,
             "silences_started": {
               "baseline.below_threshold": 147,
               "baseline.detected": 164,
@@ -3900,7 +3954,9 @@
               "evaluation_jaccard": 0.811,
               "tuning_jaccard": 0.7396
             },
-            "silences_low_support_at_evaluation_start": 5934,
+            "silences_low_support_all_period": 5934,
+            "silences_low_support_covering_evaluation_start_week": 2589,
+            "silences_low_support_started_at_evaluation_start_week": 113,
             "silences_started": {
               "baseline.below_threshold": 124,
               "baseline.detected": 104,
@@ -4034,7 +4090,9 @@
               "evaluation_jaccard": 0.7248,
               "tuning_jaccard": 0.5917
             },
-            "silences_low_support_at_evaluation_start": 6591,
+            "silences_low_support_all_period": 6591,
+            "silences_low_support_covering_evaluation_start_week": 2831,
+            "silences_low_support_started_at_evaluation_start_week": 123,
             "silences_started": {
               "baseline.below_threshold": 83,
               "baseline.detected": 88,
@@ -4178,7 +4236,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -4315,7 +4375,9 @@
               "evaluation_jaccard": 0.7394,
               "tuning_jaccard": 0.8541
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -4452,7 +4514,9 @@
               "evaluation_jaccard": 0.8664,
               "tuning_jaccard": 0.9368
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -4594,7 +4658,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -4730,7 +4796,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -4867,7 +4935,9 @@
               "evaluation_jaccard": 0.9942,
               "tuning_jaccard": 0.9987
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -5005,7 +5075,9 @@
               "evaluation_jaccard": 0.9879,
               "tuning_jaccard": 0.998
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -5148,7 +5220,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -5284,7 +5358,9 @@
               "evaluation_jaccard": 0.8678,
               "tuning_jaccard": 0.7779
             },
-            "silences_low_support_at_evaluation_start": 5482,
+            "silences_low_support_all_period": 5482,
+            "silences_low_support_covering_evaluation_start_week": 2507,
+            "silences_low_support_started_at_evaluation_start_week": 104,
             "silences_started": {
               "baseline.below_threshold": 154,
               "baseline.detected": 107,
@@ -5419,7 +5495,9 @@
               "evaluation_jaccard": 0.8033,
               "tuning_jaccard": 0.6368
             },
-            "silences_low_support_at_evaluation_start": 5941,
+            "silences_low_support_all_period": 5941,
+            "silences_low_support_covering_evaluation_start_week": 2726,
+            "silences_low_support_started_at_evaluation_start_week": 108,
             "silences_started": {
               "baseline.below_threshold": 140,
               "baseline.detected": 93,
@@ -5551,7 +5629,9 @@
               "evaluation_jaccard": 0.489,
               "tuning_jaccard": 0.1807
             },
-            "silences_low_support_at_evaluation_start": 7550,
+            "silences_low_support_all_period": 7550,
+            "silences_low_support_covering_evaluation_start_week": 3558,
+            "silences_low_support_started_at_evaluation_start_week": 136,
             "silences_started": {
               "baseline.below_threshold": 120,
               "baseline.detected": 38,
@@ -5694,7 +5774,9 @@
               "evaluation_jaccard": 1.0,
               "tuning_jaccard": 1.0
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -5831,7 +5913,9 @@
               "evaluation_jaccard": 0.8933,
               "tuning_jaccard": 0.9561
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -5968,7 +6052,9 @@
               "evaluation_jaccard": 0.9388,
               "tuning_jaccard": 0.9825
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -6105,7 +6191,9 @@
               "evaluation_jaccard": 0.9583,
               "tuning_jaccard": 0.9803
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,
@@ -6242,7 +6330,9 @@
               "evaluation_jaccard": 0.9217,
               "tuning_jaccard": 0.977
             },
-            "silences_low_support_at_evaluation_start": 4951,
+            "silences_low_support_all_period": 4951,
+            "silences_low_support_covering_evaluation_start_week": 2200,
+            "silences_low_support_started_at_evaluation_start_week": 101,
             "silences_started": {
               "baseline.below_threshold": 181,
               "baseline.detected": 194,

@@ -93,6 +93,12 @@ def code_digests():
             ("lifecycle.py", "lifecycle_benchmark.py", "lifecycle_pipeline.py", "backtest.py")}
 
 
+def normalized_sha256_file(path):
+    """Hash text after LF normalization, so a CRLF/LF checkout yields one digest."""
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+
 def last_complete_week(groups):
     return max(week for rows in groups.values() for week, state, _ in rows if state == "complete")
 
@@ -677,7 +683,8 @@ def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE,
             entry["pair_id"] = sample_key(entry, "I")
             if append_entry(entry):
                 slots.append({"key": entry["pair_id"], "length": entry["length_weeks"],
-                              "preferred": (entry["repo_id"], entry["workflow_path"])})
+                              "preferred": (entry["repo_id"], entry["workflow_path"]),
+                              "flagged": (entry["repo_id"], entry["workflow_path"])})
                 pinned_kept[kind] += 1
         for repo, workflow, row in extra_flagged:
             entry = {**interval_entry(groups, repo, workflow, row["start"], row["end"], "flagged", last_complete),
@@ -685,7 +692,7 @@ def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE,
             entry["pair_id"] = sample_key(entry, "I")
             if append_entry(entry):
                 slots.append({"key": entry["pair_id"], "length": row["length"],
-                              "preferred": (repo, workflow)})
+                              "preferred": (repo, workflow), "flagged": (repo, workflow)})
 
         slot_counts[kind] = len(slots)
         controls = list(pinned_by_kind[kind]["control"])
@@ -696,7 +703,10 @@ def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE,
             """Retain an old control only if its window and pair are still valid."""
             if not control_is_valid(groups, spans, selected_spans, item, first, last):
                 return None
-            entry = build(item, "control", item.get("control_source"), slot["key"])
+            source = ("same_workflow"
+                      if (item["repo_id"], item["workflow_path"]) == slot["flagged"]
+                      else "other_workflow")
+            entry = build(item, "control", source, slot["key"])
             selected_spans.setdefault((entry["repo_id"], entry["workflow_path"]), []).append(
                 (week_number(date.fromisoformat(entry["window_start_week_utc"])),
                  week_number(date.fromisoformat(entry["window_end_week_utc"]))))
@@ -1093,7 +1103,7 @@ def p03_evidence(source, inventory, expected_report=None):
         if not report_path.is_file():
             raise ValueError(f"Expected P03 acceptance report not found: {report_path}")
         report = json.loads(report_path.read_text(encoding="utf-8"))
-    batch = reference = None
+    batch = reference = p02 = None
     if manifest is not None:
         if manifest.get("status") != "success":
             raise ValueError("P03 batch manifest is not successful")
@@ -1101,6 +1111,7 @@ def p03_evidence(source, inventory, expected_report=None):
         if not batch:
             raise ValueError("P03 manifest records no batch_id")
         reference = "manifest.json"
+        p02 = manifest.get("p02_batch")
         recorded = manifest.get("outputs", {}).get(week["path"])
         if recorded is not None:
             if recorded.get("bytes") != week["bytes"]:
@@ -1121,6 +1132,11 @@ def p03_evidence(source, inventory, expected_report=None):
         if batch is not None and batch != reported:
             raise ValueError("P03 manifest batch_id differs from the acceptance report p03_batch")
         batch, reference = reported, report_path.name
+        p02 = report.get("p02_batch")
+        if not p02:
+            raise ValueError("P03 acceptance report records no p02_batch")
+        if manifest is not None and manifest.get("p02_batch") and manifest["p02_batch"] != p02:
+            raise ValueError("P03 manifest and acceptance report disagree on the P02 batch")
         for name in (week["path"], ASOF_FILE):
             recorded = report.get("outputs", {}).get(name)
             if recorded is None or "sha256" not in recorded:
@@ -1154,7 +1170,7 @@ def p03_evidence(source, inventory, expected_report=None):
         raise ValueError("workflow_asof differs from the P03 accepted digest")
     if "bytes" in asof_record and asof_record["bytes"] != actual["bytes"]:
         raise ValueError("workflow_asof differs from the P03 accepted byte count")
-    return {"p03_batch": batch, "verified": True, "reference": reference,
+    return {"p03_batch": batch, "verified": True, "reference": reference, "p02_batch": p02,
             "workflow_week": {"path": week["path"], "bytes": week["bytes"], "sha256": week["sha256"]},
             "workflow_asof": actual}
 
@@ -1225,12 +1241,16 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
     p03 = p03_evidence(p03_batch, inventory, expected_p03_report)
     if p03["p03_batch"] != upstream["p03_batch"]:
         raise ValueError("Lifecycle batch and this P03 input name different P03 batches")
+    if not p03["p02_batch"]:
+        raise ValueError("P03 upstream records no P02 batch")
+    if upstream.get("p02_batch") != p03["p02_batch"]:
+        raise ValueError("Lifecycle batch and this P03 input name different P02 batches")
     if p03["workflow_week"]["sha256"] != inventory[0]["sha256"]:
         raise ValueError("P03 weekly panel digest differs from the verified upstream batch")
     p03_report = None
     if expected_p03_report is not None:
         report_path = Path(expected_p03_report).resolve()
-        p03_report = {"file": report_path.name, "sha256": sha256_file(report_path)}
+        p03_report = {"file": report_path.name, "sha256": normalized_sha256_file(report_path)}
     full = {key_of(repo, workflow, row): row for repo, workflow, row in found if row["alarm"] is not None}
 
     tuning = tune()
@@ -1256,6 +1276,10 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
     review_runs, scores = None, None
     if run_scores is not None:
         table, scores = load_run_scores(run_scores, expected_p02_batch)
+        if scores["manifest"] is None:
+            raise ValueError("P05-T01 scores have no manifest; cannot verify their P02 batch")
+        if scores["manifest"]["p02_batch"] != p03["p02_batch"]:
+            raise ValueError("P05-T01 scores and P03 were built from different P02 batches")
         review_runs, run_sampling = sample_runs(table, windows["evaluation"], SEED + 1, size=RUN_REVIEW)
 
     for entry in entries:
@@ -1285,6 +1309,11 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
          "detail": {"alarms": week_replay["alarms"], "mismatches": week_replay["mismatches"]}},
         {"name": "data_cut_at_window_ends", "ok": all(check["mismatches"] == 0 for check in cut_checks),
          "detail": {check["cutoff_week_utc"]: check["mismatches"] for check in cut_checks}},
+        {"name": "p02_batch_consistent",
+         "ok": p03["p02_batch"] is not None and (scores is None or
+                                                 scores["manifest"]["p02_batch"] == p03["p02_batch"]),
+         "detail": {"p03": p03["p02_batch"],
+                    "t01": None if scores is None else scores["manifest"]["p02_batch"]}},
         {"name": "p03_upstream_chain",
          "ok": p03["verified"] and p03["p03_batch"] == upstream["p03_batch"]
          and p03["workflow_week"]["sha256"] == inventory[0]["sha256"],
@@ -1336,10 +1365,13 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
                 {"task": "P05-T03", "evaluation_round": EVALUATION_ROUND, "seed": SEED,
                  "acceptance_status": status,
                  "upstream": {"p03_batch": delivered["upstream"]["p03_batch"],
+                              "p02_batch": p03["p02_batch"],
                               "verified": delivered["upstream"]["verified"],
                               "p03_reference": p03["reference"], "p03_report": p03_report,
                               "lifecycle_batch": delivered["batch_id"]},
                  "inputs": {"workflow_week": inventory[0], "p03": p03,
+                            "p02": {"p03": p03["p02_batch"],
+                                    "t01": None if scores is None else scores["manifest"]["p02_batch"]},
                             "workflow_asof": {"path": ASOF_FILE, "sha256": p03["workflow_asof"]["sha256"]},
                             "run_scores": scores, "lifecycle_intervals": delivered["outputs"][INTERVAL_FILE],
                             "previous_interval_sample": pinned_evidence, "verdicts": verdict_digests},

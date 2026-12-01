@@ -1,4 +1,7 @@
 # Keep the P05 evidence bytes stable across checkouts: reports hash these files.
+*.md text eol=lf
 *.py text eol=lf
+reports/p03/*.csv text eol=lf
+reports/p03/*.json text eol=lf
 reports/p05/*.csv text eol=lf
 reports/p05/*.json text eol=lf
