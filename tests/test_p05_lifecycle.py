@@ -440,6 +440,16 @@ class LifecyclePipeline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "report records no p02_batch"):
             prepare(self.root / "p03", self.root / "out", expected_report=report)
 
+    def test_reused_batch_must_record_the_same_upstream(self):
+        table, path = write_panel(self.root / "p03", PANEL)
+        accepted(path, table, "p03-unit")
+        target, _, _, _ = prepare(self.root / "p03", self.root / "out")
+        manifest = json.loads((target / "manifest.json").read_text(encoding="utf-8"))
+        manifest["upstream"]["p02_batch"] = "p02-other"
+        (target / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "different P03 upstream evidence"):
+            prepare(self.root / "p03", self.root / "out")
+
     def test_loose_panel_needs_a_reference_to_be_verified(self):
         table, path = write_panel(self.root / "p03", PANEL, file="loose.parquet")
         self.assertEqual(prepare(path, self.root / "out")[2]["upstream"],

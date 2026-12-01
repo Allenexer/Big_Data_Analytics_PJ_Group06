@@ -744,6 +744,24 @@ class Backtest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different P02 batches"):
             backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
 
+    def test_p03_p02_batch_is_required_downstream_too(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        write_asof(p03, workflows)
+        batch = deliver(p03, self.root / "lifecycle")[0]
+        manifest_path = p03 / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        without_p02 = {key: value for key, value in manifest.items() if key != "p02_batch"}
+        manifest_path.write_text(json.dumps(without_p02))
+        with self.assertRaisesRegex(ValueError, "P03 upstream records no P02 batch"):
+            backtest.prepare(p03, batch, self.root / "backtest")
+        report = {"status": "success", "p03_batch": "p03-unit",
+                  "outputs": without_p02["outputs"]}
+        report_path = self.root / "p03-report.json"
+        report_path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "P03 acceptance report records no p02_batch"):
+            backtest.prepare(p03, batch, self.root / "backtest", expected_p03_report=report_path)
+
     def test_p03_report_digest_ignores_line_endings(self):
         path = self.root / "report.json"
         path.write_bytes(b'{"status": "success"}\n')
