@@ -23,7 +23,7 @@
     "status": "checked",
     "workflows_with_prior_runs": 7161
   },
-  "batch_id": "p05-backtest-7cb83885f5f932907693e68b2a540b119020920372ed88debf538f24cb070048",
+  "batch_id": "p05-backtest-416d63481c364828a011697762e5d656a4e2605b06ba2a66ae371cd64c5d488a",
   "checks": [
     {
       "detail": {
@@ -61,6 +61,14 @@
         "2026-06-29": 0
       },
       "name": "data_cut_at_window_ends",
+      "ok": true
+    },
+    {
+      "detail": {
+        "p03": "app-20261125190005-0027_8644c332",
+        "t01": "app-20261125190005-0027_8644c332"
+      },
+      "name": "p02_batch_consistent",
       "ok": true
     },
     {
@@ -119,10 +127,10 @@
     }
   ],
   "code_sha256": {
-    "backtest.py": "6c18cbc2ff0c7a2ff1a9afd79db7760fe39f6fcfa9b9fc10bbcb7bd987de77d6",
+    "backtest.py": "5e74daa9dcf8916fed083c9d31822172a6074b544d1f3b8af733eac412dd9328",
     "lifecycle.py": "955dcaabebe52c28d5f1ccf75a183f429ebc24258d4d3d3ac7ed47f5e6ff3d0c",
     "lifecycle_benchmark.py": "f7ea8b2d268c0448c0ca704d6c8563ff23c6daa8a6ab593be5cfaeb4bfccaa02",
-    "lifecycle_pipeline.py": "580095f9ae3cbfd4a4423ee9ef58d6b1304d33a40c4c90502088db0340f60b9d"
+    "lifecycle_pipeline.py": "8f09ab30c88bbf12b01c5604dafbd3b866d514e4f2f167d42dd12a9cba321660"
   },
   "config": {
     "baseline_active_weeks": 12,
@@ -218,7 +226,12 @@
       "bytes": 148788,
       "rows": 11044
     },
+    "p02": {
+      "p03": "app-20261125190005-0027_8644c332",
+      "t01": "app-20261125190005-0027_8644c332"
+    },
     "p03": {
+      "p02_batch": "app-20261125190005-0027_8644c332",
       "p03_batch": "p03-76f186f28bf8fb2208a4b1af2faab4df8011073df778eab7bd3f995dee9063b2",
       "reference": "p03_t02_acceptance.json",
       "verified": true,
@@ -309,8 +322,8 @@
   },
   "review": {
     "control_source": {
-      "other_workflow": 16,
-      "same_workflow": 15
+      "other_workflow": 23,
+      "same_workflow": 8
     },
     "control_unavailable": {
       "dormancy": 9
@@ -342,12 +355,12 @@
       },
       "control_by_source": {
         "other_workflow": {
-          "positive": 2,
-          "reviewed": 16
+          "positive": 3,
+          "reviewed": 23
         },
         "same_workflow": {
-          "positive": 4,
-          "reviewed": 15
+          "positive": 3,
+          "reviewed": 8
         }
       },
       "difference": 0.6815,
@@ -1526,12 +1539,13 @@
     }
   },
   "upstream": {
-    "lifecycle_batch": "p05-lifecycle-c8d5f68ddb459a765fa867d3565e8860e009d0c8fee1cd84115676dfba4a53ce",
+    "lifecycle_batch": "p05-lifecycle-616d6ac1be5e399e4707fad291fd2a8f9b2f594807328f59e0db8b8f833d02e0",
+    "p02_batch": "app-20261125190005-0027_8644c332",
     "p03_batch": "p03-76f186f28bf8fb2208a4b1af2faab4df8011073df778eab7bd3f995dee9063b2",
     "p03_reference": "p03_t02_acceptance.json",
     "p03_report": {
       "file": "p03_t02_acceptance.json",
-      "sha256": "9126e1218997c5711024945739df964922369dff187f9fa4d7127cf4c95d7cd6"
+      "sha256": "5cbbfb1983d1546f56ee75087c62595dbf1d3165e38a5d33e4875e13f78589e5"
     },
     "verified": true
   },

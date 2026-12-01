@@ -295,3 +295,25 @@ Codex 在 `codex/p05` 核对 43 个跟踪文件，六文档原稿见 `git show d
 | 测试 | P05 65 项通过；全仓 135 项中 18 项为既有 Windows 时区环境错误、4 项无 PySpark 跳过。 |
 
 文档只补 README 的 `--expect-p03` 与状态说明、本节记录；`plan.md`、`AGENTS.md`、系统设计/开发顺序和他人段落未改，待验收后才勾选。
+
+## 2026-12-01 · P02 来源、对照分层与盲审回填
+
+接上一节，按刘陈昱/GPT 对 `7773708` 的复审补齐 P02 来源和送审表盲点。未改检测公式、冻结阈值或阈值选择。
+
+| 项 | 修复与复核 |
+|---|---|
+| P02 来源 | T02 `upstream` 记录 P03 回执中的 `p02_batch`，并把 upstream 纳入批次指纹和复用校验；T03 从 P03 回执读取 P02，与 T02 manifest、T01 分数 manifest 三方核对。补 P03=A/T01=B、T02 先无回执后补回执两个回归。 |
+| 对照分层 | 旧对照的 `control_source` 不再沿用旧 key，按最终 `pair_id` 双方的 repo/workflow 重算。31 对中同 workflow 3/8、跨 workflow 3/23，总体仍 6/31。 |
+| 回执换行 | P03 验收回执规范为 LF，摘要 `5cbbfb19…`；T03 对回执用 LF 规范化哈希，CRLF/LF 检出得到同一摘要。`.gitattributes` 增加 `reports/p03/*` 与 `*.md` 的 LF 约定。 |
+| 参数口径 | `silences_low_support_at_evaluation_start` 拆为全期 4,951、评估起点当周新开始 101、覆盖该周 2,200 三个字段。参数证据已重建。 |
+| 样本步骤 | README 补 P01 747-run 样本生成 P03 后 T02 冒烟（22 个区间）；样本 T03 因 59 个 workflow-week 为 `unknown` 预期非零退出，正式验收仍用全量 P03 和 `--expect-p03`。 |
+
+| 最终结果 | 数值 |
+|---|---|
+| T02 | 批次 `p05-lifecycle-616d6ac1…`，11,044 个区间；upstream P03 `p03-76f186f2…`、P02 `app-20261125190005-0027_8644c332`。 |
+| T03 | 批次 `p05-backtest-416d6348…`；9 项检查通过（新增 P02 一致）。评估窗 1,095 沉寂、339 突发、127 恢复。 |
+| 人工复核 | 区间 71/71、run 100/100；flagged 35/40（87.5%）对 control 6/31（19.35%，差 0.6815），可判断 6/16（37.5%）对 35/40，差 0.5；run 50/50 对 11/50，差 0.78。对照同 workflow 3/8、跨 workflow 3/23。 |
+| 再盲审 | 36 行全空混排表（18 个受影响对照 + 18 个 flagged 干扰项）；只取 18 个对照 verdict 回填。再判结果 3 real/6 normal/9 insufficient，与原最终表逐项相同，最终 71 行 CSV 未变。 |
+| 测试 | P05 69 项通过；全仓 139 项中 18 项为既有 Windows 时区环境错误、4 项无 PySpark 跳过。 |
+
+送审表 `reports/p05/p05_t03_interval_rereview.csv` 保持全空，回填件 `..._filled.csv` 与 key 另存；正式报告 `reports/p05/p05_t03_acceptance.json` 已更新为 `status=success`。文档只补 README 样本步骤和本节，`plan.md`、`AGENTS.md`、系统设计/开发顺序和他人段落未改，待验收后才勾选。
