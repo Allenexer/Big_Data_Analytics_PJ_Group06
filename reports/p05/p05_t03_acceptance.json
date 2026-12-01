@@ -23,7 +23,7 @@
     "status": "checked",
     "workflows_with_prior_runs": 7161
   },
-  "batch_id": "p05-backtest-891405d30552f1d5f2d06c925146a06577611ade590a81c2a80e25e9e3969cde",
+  "batch_id": "p05-backtest-bf48b388560f71428f6857d4967a95b01aa77612daa5883aa852ad9d9ac5a4de",
   "checks": [
     {
       "detail": {
@@ -272,7 +272,7 @@
     "verdicts": {
       "intervals": {
         "file": "p05_t03_interval_verdicts.csv",
-        "sha256": "582f8660d396a241932333de5fae2ecb8b7d8dee1ea1ada043d7d644c071bb9c"
+        "sha256": "42feb1cc2e6277c817151babfbc729f4911f9a1b362fec0578e995d043bfcd8a"
       },
       "runs": {
         "file": "p05_t03_run_verdicts.csv",
@@ -332,30 +332,30 @@
       "control": {
         "counts": {
           "insufficient_evidence": 15,
-          "normal_rhythm": 10,
-          "real_change": 6
+          "normal_rhythm": 11,
+          "real_change": 5
         },
         "judgeable": {
-          "positive": 6,
+          "positive": 5,
           "reviewed": 16,
-          "share": 0.375,
+          "share": 0.3125,
           "wilson_95": [
-            0.1848,
-            0.6136
+            0.1416,
+            0.556
           ]
         },
-        "positive": 6,
+        "positive": 5,
         "reviewed": 31,
         "sampled": 31,
-        "share": 0.1935,
+        "share": 0.1613,
         "wilson_95": [
-          0.0919,
-          0.3628
+          0.0709,
+          0.3263
         ]
       },
       "control_by_source": {
         "other_workflow": {
-          "positive": 3,
+          "positive": 2,
           "reviewed": 23
         },
         "same_workflow": {
@@ -363,7 +363,7 @@
           "reviewed": 8
         }
       },
-      "difference": 0.6815,
+      "difference": 0.7137,
       "flagged": {
         "counts": {
           "normal_rhythm": 5,
@@ -387,7 +387,7 @@
           0.9454
         ]
       },
-      "judgeable_difference": 0.5,
+      "judgeable_difference": 0.5625,
       "limitations": {
         "control_lengths_exceeding_flagged": 0,
         "control_samples": 31,
