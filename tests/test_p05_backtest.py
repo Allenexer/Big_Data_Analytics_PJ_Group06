@@ -762,6 +762,18 @@ class Backtest(unittest.TestCase):
         self.assertFalse(reused)
         self.assertEqual(self.manifest(second)["inputs"]["run_scores"]["manifest"]["scorer_sha256"], "scorer-b")
 
+    def test_run_score_manifest_requires_scorer_sha256(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        write_asof(p03, workflows)
+        scores = score_batch(self.root / "scores")
+        manifest = json.loads((scores / "manifest.json").read_text(encoding="utf-8"))
+        manifest.pop("scorer_sha256")
+        (scores / "manifest.json").write_text(json.dumps(manifest))
+        batch = deliver(p03, self.root / "lifecycle")[0]
+        with self.assertRaisesRegex(ValueError, "records no scorer_sha256"):
+            backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
+
     def test_p03_p02_batch_is_required_downstream_too(self):
         workflows = synthetic_panel()
         p03 = write_panel(self.root / "p03", workflows)

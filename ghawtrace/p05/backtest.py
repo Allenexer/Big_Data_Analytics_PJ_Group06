@@ -1280,6 +1280,8 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
             raise ValueError("P05-T01 scores have no manifest; cannot verify their P02 batch")
         if scores["manifest"]["p02_batch"] != p03["p02_batch"]:
             raise ValueError("P05-T01 scores and P03 were built from different P02 batches")
+        if not scores["manifest"].get("scorer_sha256"):
+            raise ValueError("P05-T01 score manifest records no scorer_sha256")
         review_runs, run_sampling = sample_runs(table, windows["evaluation"], SEED + 1, size=RUN_REVIEW)
 
     for entry in entries:
