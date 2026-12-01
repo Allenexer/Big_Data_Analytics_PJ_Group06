@@ -329,7 +329,7 @@ Codex 在 `codex/p05` 核对 43 个跟踪文件，六文档原稿见 `git show d
 | 判读日期 | Excel 将送审表日期显示为 `2026/7/6` 等本地格式；回填前按隐藏 key 与 `sample_key` 恢复 ISO 日期，36 行身份重新校验通过，判读内容未改。 |
 | 反例测试 | 补 T02 复用批次被篡改 upstream 时必须拒绝、T03 的 P03 manifest 或验收报告缺 `p02_batch` 时必须拒绝两条反例；对应代码路径此前存在但无测试覆盖。 |
 | 工作区清理 | `.gitignore`、`requirements.txt`、5 份 P02 历史报告仅为 CRLF 差异；统一为 LF 并在 `.gitattributes` 增加 `.gitignore`、`requirements.txt`、`reports/p02/*.json` 约定，未改写 P02 报告内容，工作区恢复干净。 |
-| 测试记录 | 本机 Windows 11 / CPython 3.12.10 / PyArrow 25.0.1、无 tzdata 与 PySpark：`python -m unittest discover -s tests` 共 143 项，121 项通过、18 项既有 tzdata 错误、4 项 PySpark 跳过；P05 三模块 73 项全过。审查环境报告的 131 项通过、4 项跳过来自其自身依赖条件（缺 PyArrow，只做静态编译），与本地数字差异属环境和发现范围不同，不是新增失败。完整输出存 `.local/full-tests-2026-12-01.txt`（本地，不入库）。 |
+| 测试记录 | 本机 Windows 11 / CPython 3.12.10 / PyArrow 25.0.1、无 tzdata 与 PySpark：`python -m unittest discover -s tests` 共 143 项，121 项通过、18 项既有 tzdata 错误、4 项 PySpark 跳过；P05 三模块 73 项全过。上一轮审查实际执行了固定全量回测和全仓测试，其环境 131 项通过、4 项跳过；本地与审查环境的差异来自 Windows 缺 tzdata，不是新增失败。完整输出存 `.local/full-tests-2026-12-01.txt`（本地，不入库）。 |
 
 | 最终结果 | 数值 |
 |---|---|
