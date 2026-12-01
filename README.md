@@ -224,11 +224,13 @@ BATCH=<上一条输出的 batch_dir>
 python -m ghawtrace.p05.backtest --p03-batch "$P03" --lifecycle-batch "$BATCH" \
   --output-root .local/p05-backtest --run-scores <P05-T01 批次> \
   --expect-p02-batch app-20261125190005-0027_8644c332 \
+  --expect-p03 reports/p03/p03_t02_acceptance.json \
   --report .local/p05-t03-bootstrap.json
 # 填好判读后，按修订样本重跑正式报告
 python -m ghawtrace.p05.backtest --p03-batch "$P03" --lifecycle-batch "$BATCH" \
   --output-root .local/p05-backtest --run-scores <P05-T01 批次> \
   --expect-p02-batch app-20261125190005-0027_8644c332 \
+  --expect-p03 reports/p03/p03_t02_acceptance.json \
   --previous-interval-review reports/p05/p05_t03_interval_verdicts_v1.csv \
   --previous-interval-key reports/p05/p05_t03_interval_review_key.json \
   --interval-verdicts reports/p05/p05_t03_interval_verdicts.csv \
@@ -238,7 +240,7 @@ python -m ghawtrace.p05.parameter_evidence --p03-batch "$P03" \
   --output reports/p05/p05_t03_parameter_evidence.json
 ```
 
-`lifecycle_intervals.parquet` 每段区间一行。`review_intervals.csv` 和 `review_runs.csv` 用不含分组的 `sample_key` 绑定判读；`pair_id` 只保存在独立 key 文件。结论经 `--interval-verdicts`/`--run-verdicts` 传回；报告含逐周回放、敏感性、低支持度、截尾和人工复核统计。[T02 报告](reports/p05/p05_t02_acceptance.json) · [T03 报告](reports/p05/p05_t03_acceptance.json)
+`lifecycle_intervals.parquet` 每段区间一行。`review_intervals.csv` 和 `review_runs.csv` 用不含分组的 `sample_key` 绑定判读；`pair_id` 只保存在独立 key 文件。结论经 `--interval-verdicts`/`--run-verdicts` 传回；报告含逐周回放、敏感性、低支持度、截尾和人工复核统计。`--expect-p03` 同时核对 P03 验收报告中的周表和 as-of 摘要；正式报告仅在全部抽样判读完成后 `status=success`，初次为 `awaiting_review`，部分为 `partial`。[T02 报告](reports/p05/p05_t02_acceptance.json) · [T03 报告](reports/p05/p05_t03_acceptance.json)
 
 ### 教师脚本双分片抽查（可选）
 

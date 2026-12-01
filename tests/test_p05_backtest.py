@@ -46,7 +46,7 @@ def write_panel(folder, workflows):
     return folder
 
 
-def write_asof(folder, workflows, corrupt=False):
+def write_asof(folder, workflows, corrupt=False, extra_cutoff=False):
     """A P03 as-of table at the evaluation start that agrees with the weekly counts."""
     rows = []
     for (repo, path), weeks in workflows.items():
@@ -54,7 +54,17 @@ def write_asof(folder, workflows, corrupt=False):
         if runs:
             rows.append({"repo_id": repo, "workflow_path": path, "cutoff_id": "2026-06-29",
                          "n_prior_runs": runs + corrupt, "has_prior_runs": True})
-    pq.write_table(pa.Table.from_pylist(rows), Path(folder) / backtest.ASOF_FILE)
+    if extra_cutoff:
+        rows.append({"repo_id": 999, "workflow_path": "other.yml", "cutoff_id": "2026-09-20",
+                     "n_prior_runs": 7, "has_prior_runs": True})
+    path = Path(folder) / backtest.ASOF_FILE
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    manifest_path = Path(folder) / "manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["outputs"][path.name] = {"rows": len(rows), "bytes": path.stat().st_size,
+                                          "sha256": sha256_file(path)}
+        manifest_path.write_text(json.dumps(manifest))
     return len(rows)
 
 
@@ -126,20 +136,41 @@ def sheet(target, name):
         return list(csv.DictReader(source))
 
 
-def verdict_file(path, verdicts):
-    """Write a verdict CSV. Tuples are (review_id, verdict, note) or
-    (review_id, sample_key, verdict, note); the sample key defaults to the review ID."""
+INTERVAL_VERDICT_COLUMNS = ("review_id", "sample_key", "repo_id", "workflow_path", "type",
+                            "window_start_week_utc", "window_end_week_utc", "verdict", "note")
+RUN_VERDICT_COLUMNS = ("review_id", "sample_key", "run_id", "verdict", "note")
+
+
+def write_verdicts(path, rows, columns):
     with open(path, "w", newline="", encoding="utf-8-sig") as target:
-        writer = csv.writer(target)
-        writer.writerow(["review_id", "sample_key", "verdict", "note"])
-        for item in verdicts:
-            if len(item) == 3:
-                review_id, verdict, note = item
-                sample = review_id
-            else:
-                review_id, sample, verdict, note = item
-            writer.writerow([review_id, sample, verdict, note])
+        writer = csv.DictWriter(target, fieldnames=columns)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({name: row.get(name, "") for name in columns})
     return path
+
+
+def interval_verdict(review_id, verdict, repo=1, workflow="a.yml", kind="dormancy",
+                     start="2026-07-06", end="2026-07-13", note=""):
+    identity = {"repo_id": repo, "workflow_path": workflow, "type": kind,
+                "window_start_week_utc": start, "window_end_week_utc": end}
+    return {**identity, "review_id": review_id, "sample_key": backtest.sample_key(identity, "I"),
+            "verdict": verdict, "note": note}
+
+
+def run_verdict(review_id, verdict, run_id=5, note=""):
+    return {"review_id": review_id, "sample_key": f"run:{run_id}", "run_id": run_id,
+            "verdict": verdict, "note": note}
+
+
+def fill_sheet(source, target, verdicts):
+    """Copy a generated blind sheet and fill the verdict column by review_id."""
+    rows = sheet(source.parent, source.name)
+    columns = list(rows[0]) if rows else []
+    for row in rows:
+        if row["review_id"] in verdicts:
+            row["verdict"] = verdicts[row["review_id"]]
+    return write_verdicts(target, rows, columns)
 
 
 class Backtest(unittest.TestCase):
@@ -206,22 +237,41 @@ class Backtest(unittest.TestCase):
                          {"status": "awaiting_verdicts"})
 
     def test_verdict_files(self):
-        path = verdict_file(self.root / "v.csv", [("I0001", "real_change", ""), ("I0002", "", "skip blank"),
-                                                  (" I0003 ", "insufficient_evidence", "x")])
-        self.assertEqual(backtest.read_verdicts(path, backtest.VERDICTS["intervals"]),
-                         {"I0001": "real_change", "I0003": "insufficient_evidence"})
+        rows = [interval_verdict("I0001", "real_change"),
+                interval_verdict("I0002", "", workflow="b.yml"),
+                interval_verdict("I0003", "insufficient_evidence", workflow="c.yml")]
+        path = write_verdicts(self.root / "v.csv", rows, INTERVAL_VERDICT_COLUMNS)
+        self.assertEqual(backtest.read_verdicts(path, backtest.VERDICTS["intervals"], "I"),
+                         {rows[0]["sample_key"]: "real_change", rows[2]["sample_key"]: "insufficient_evidence"})
         with self.assertRaisesRegex(ValueError, "Unknown verdict 'maybe' on line 3"):
-            backtest.read_verdicts(verdict_file(path, [("I0001", "real_change", ""), ("I0002", "maybe", "")]),
-                                   backtest.VERDICTS["intervals"])
+            backtest.read_verdicts(write_verdicts(path, [interval_verdict("I0001", "real_change"),
+                                                         interval_verdict("I0002", "maybe", workflow="b.yml")],
+                                                 INTERVAL_VERDICT_COLUMNS),
+                                   backtest.VERDICTS["intervals"], "I")
         with self.assertRaisesRegex(ValueError, "Duplicate sample_key"):
-            backtest.read_verdicts(verdict_file(path, [("I0001", "same", "real_change", ""),
-                                                       ("I0002", "same", "normal_rhythm", "")]),
-                                   backtest.VERDICTS["intervals"])
+            backtest.read_verdicts(write_verdicts(path, [interval_verdict("I0001", "real_change"),
+                                                         interval_verdict("I0002", "normal_rhythm")],
+                                                 INTERVAL_VERDICT_COLUMNS),
+                                   backtest.VERDICTS["intervals"], "I")
         with self.assertRaisesRegex(ValueError, "Duplicate review_id"):
-            backtest.read_verdicts(verdict_file(path, [("I0001", "a", "real_change", ""),
-                                                       ("I0001", "b", "normal_rhythm", "")]),
-                                   backtest.VERDICTS["intervals"])
-        self.assertEqual(backtest.read_verdicts(None, backtest.VERDICTS["intervals"]), {})
+            backtest.read_verdicts(write_verdicts(path, [interval_verdict("I0001", "real_change"),
+                                                         interval_verdict("I0001", "normal_rhythm", workflow="b.yml")],
+                                                 INTERVAL_VERDICT_COLUMNS),
+                                   backtest.VERDICTS["intervals"], "I")
+        forged = interval_verdict("I0001", "real_change")
+        forged["sample_key"] = backtest.sample_key({**forged, "repo_id": 2}, "I")
+        with self.assertRaisesRegex(ValueError, "binds sample_key"):
+            backtest.read_verdicts(write_verdicts(path, [forged], INTERVAL_VERDICT_COLUMNS),
+                                   backtest.VERDICTS["intervals"], "I")
+        run = run_verdict("R0001", "real_anomaly")
+        self.assertEqual(backtest.read_verdicts(
+            write_verdicts(path, [run], RUN_VERDICT_COLUMNS), backtest.VERDICTS["runs"], "R"),
+            {"run:5": "real_anomaly"})
+        run["sample_key"] = "run:999"
+        with self.assertRaisesRegex(ValueError, "binds sample_key"):
+            backtest.read_verdicts(write_verdicts(path, [run], RUN_VERDICT_COLUMNS),
+                                   backtest.VERDICTS["runs"], "R")
+        self.assertEqual(backtest.read_verdicts(None, backtest.VERDICTS["intervals"], "I"), {})
 
     def test_high_scores_and_random_controls_from_the_window(self):
         expected = None
@@ -467,8 +517,8 @@ class Backtest(unittest.TestCase):
                          (False, "P05-T03", batch.name, 12))
         self.assertEqual([check["name"] for check in fields["checks"] if not check["ok"]], [])
         self.assertEqual((fields["review"]["intervals"]["status"], fields["review"]["intervals"]["primary_comparison"],
-                          fields["review"]["runs"]["status"]),
-                         ("awaiting_verdicts", "judgeable", "awaiting_verdicts"))
+                          fields["review"]["runs"]["status"], fields["acceptance_status"]),
+                         ("awaiting_verdicts", "judgeable", "awaiting_verdicts", "awaiting_review"))
         self.assertEqual(sorted(item.name for item in target.iterdir()),
                          sorted(["manifest.json", *backtest.BASE_FILES, *backtest.RUN_FILES]))
         intervals_key = json.loads((target / "review_intervals_key.json").read_text(encoding="utf-8"))["review_id"]
@@ -480,19 +530,17 @@ class Backtest(unittest.TestCase):
             self.assertTrue(all(row["verdict"] == "" for row in rows))
         flagged = sorted(review_id for review_id, meta in intervals_key.items() if meta["group"] == "flagged")
         controls = sorted(review_id for review_id, meta in intervals_key.items() if meta["group"] == "control")
-        interval_verdicts = verdict_file(self.root / "intervals.csv", [
-            *( (review_id, intervals_key[review_id]["sample_key"],
-               "real_change" if index < len(flagged) // 2 else "normal_rhythm", "")
-               for index, review_id in enumerate(flagged)),
-            *((review_id, intervals_key[review_id]["sample_key"], "normal_rhythm", "")
-              for review_id in controls[:-2])])
+        interval_verdicts = fill_sheet(target / "review_intervals.csv", self.root / "intervals.csv", {
+            **{review_id: ("real_change" if index < len(flagged) // 2 else "normal_rhythm")
+               for index, review_id in enumerate(flagged)},
+            **{review_id: "normal_rhythm" for review_id in controls[:-2]}})
         high = sorted(review_id for review_id, meta in runs_key.items() if meta["group"] == "high_score")
         rest = sorted(review_id for review_id, meta in runs_key.items() if meta["group"] == "random")
-        run_verdicts = verdict_file(self.root / "runs.csv", [
-            *((review_id, runs_key[review_id]["sample_key"], "real_anomaly", "") for review_id in high[:-1]),
-            (high[-1], runs_key[high[-1]]["sample_key"], "insufficient_evidence", ""),
-            (rest[0], runs_key[rest[0]]["sample_key"], "real_anomaly", ""),
-            *((review_id, runs_key[review_id]["sample_key"], "normal", "") for review_id in rest[1:])])
+        run_verdicts = fill_sheet(target / "review_runs.csv", self.root / "runs.csv", {
+            **{review_id: "real_anomaly" for review_id in high[:-1]},
+            high[-1]: "insufficient_evidence",
+            rest[0]: "real_anomaly",
+            **{review_id: "normal" for review_id in rest[1:]}})
         target, _ = backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores,
                                      interval_verdicts=interval_verdicts, run_verdicts=run_verdicts)
         manifest = self.manifest(target)
@@ -510,14 +558,52 @@ class Backtest(unittest.TestCase):
                           review["runs"]["difference"]),
                          (len(high) - 1, len(high), 1, len(rest), round(high_share - random_share, 4)))
         self.assertNotIn("control_by_source", review["runs"])
+        self.assertEqual((manifest["acceptance_status"], review["intervals"]["status"], review["runs"]["status"]),
+                         ("partial", "partial", "reviewed"))
         self.assertEqual(backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores,
                                           interval_verdicts=interval_verdicts, run_verdicts=run_verdicts)[1], True)
+        full_intervals = fill_sheet(target / "review_intervals.csv", self.root / "intervals-all.csv", {
+            **{review_id: ("real_change" if index < len(flagged) // 2 else "normal_rhythm")
+               for index, review_id in enumerate(flagged)},
+            **{review_id: "normal_rhythm" for review_id in controls}})
+        full_runs = fill_sheet(target / "review_runs.csv", self.root / "runs-all.csv", {
+            **{review_id: "real_anomaly" for review_id in high},
+            **{review_id: "normal" for review_id in rest}})
+        completed, _ = backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores,
+                                        interval_verdicts=full_intervals, run_verdicts=full_runs)
+        completed_manifest = self.manifest(completed)
+        self.assertEqual((completed_manifest["acceptance_status"],
+                          completed_manifest["review"]["intervals"]["status"],
+                          completed_manifest["review"]["runs"]["status"]), ("success", "reviewed", "reviewed"))
+        bad = interval_verdict("I9999", "real_change", repo=999, workflow="missing.yml")
         with self.assertRaisesRegex(ValueError, "samples that are not in the sheet"):
             backtest.prepare(p03, batch, self.root / "backtest",
-                             interval_verdicts=verdict_file(self.root / "bad.csv", [("I9999", "real_change", "")]))
+                             interval_verdicts=write_verdicts(self.root / "bad.csv", [bad],
+                                                              INTERVAL_VERDICT_COLUMNS))
         with self.assertRaisesRegex(ValueError, "frozen configuration"):
             backtest.prepare(p03, deliver(p03, self.root / "other", config={**FROZEN_CONFIG, "z": 3.5})[0],
                              self.root / "backtest")
+
+    def test_evaluation_coverage_requires_every_workflow_and_week(self):
+        full = [(BASE + week, "complete", 1) for week in range(59)]
+        early = ([(BASE + week, "complete", 1) for week in range(48)]
+                 + [(BASE + week, "unknown", None) for week in range(48, 59)])
+        never = [(BASE + week, "before_first_observation", None) for week in range(59)]
+        groups = {(1, "full.yml"): full, (2, "early.yml"): early, (3, "never.yml"): never}
+        coverage = backtest.evaluation_coverage(groups, EVALUATION, BASE + 57)
+        self.assertEqual((coverage["workflows"], coverage["missing_week_cells"], coverage["missing_last_week"],
+                          coverage["bad_week_cells"], coverage["bad_last_state"], coverage["complete_at_last_week"]),
+                         (3, 0, 0, 10, 1, 1))
+        broken = {(1, "full.yml"): full, (2, "gap.yml"): [row for row in full if row[0] != BASE + 50]}
+        coverage = backtest.evaluation_coverage(broken, EVALUATION, BASE + 57)
+        self.assertEqual((coverage["missing_week_cells"], coverage["missing_last_week"]), (1, 0))
+        workflows = {(1, "full.yml"): {week: ("complete", 1, 0) for week in range(59)},
+                     (2, "early.yml"): {**{week: ("complete", 1, 0) for week in range(48)},
+                                        **{week: ("unknown", None, None) for week in range(48, 59)}}}
+        p03 = write_panel(self.root / "p03", workflows)
+        batch = deliver(p03, self.root / "lifecycle")[0]
+        with self.assertRaisesRegex(ValueError, "not fully observed"):
+            backtest.prepare(p03, batch, self.root / "backtest")
 
     def test_truncated_evaluation_window_is_rejected(self):
         workflows = {(1, "w.yml"): {week: ("complete", 5, 0) for week in range(48)}}
@@ -538,6 +624,136 @@ class Backtest(unittest.TestCase):
         sheet.write_bytes(content[:1] + b"X" + content[2:])
         with self.assertRaisesRegex(ValueError, "Stored T03 output"):
             backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
+
+    def test_previous_sample_identity_and_review_ids(self):
+        start, end = "2026-07-06", "2026-07-13"
+        identity = {"repo_id": 7, "workflow_path": "a.yml", "type": "dormancy",
+                    "window_start_week_utc": start, "window_end_week_utc": end}
+        sample = backtest.sample_key(identity, "I")
+        key = {"I0001": {**identity, "group": "control", "control_source": "same_workflow",
+                         "sample_key": sample, "pair_id": "flagged-key"}}
+        row = {**identity, "review_id": "I0001", "sample_key": sample, "verdict": "normal_rhythm"}
+        csv_path = write_verdicts(self.root / "old.csv", [row], INTERVAL_VERDICT_COLUMNS)
+        key_path = self.root / "old_key.json"
+        key_path.write_text(json.dumps({"review_id": key}))
+        loaded = backtest.load_previous_sample(csv_path, key_path)
+        self.assertEqual((loaded[0]["sample_key"], loaded[0]["pair_id"]), (sample, "flagged-key"))
+        row["repo_id"] = 8
+        with self.assertRaisesRegex(ValueError, "does not match its fields"):
+            backtest.load_previous_sample(write_verdicts(csv_path, [row], INTERVAL_VERDICT_COLUMNS), key_path)
+        key["I0002"] = {**identity, "group": "flagged", "sample_key": "other"}
+        key_path.write_text(json.dumps({"review_id": key}))
+        with self.assertRaisesRegex(ValueError, "different review_id sets"):
+            backtest.load_previous_sample(csv_path, key_path)
+
+    def test_pinned_control_pairs_are_kept_or_replaced(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        groups, _ = read_panel(p03)
+        found, _ = scan(groups)
+        first, last = EVALUATION, BASE + 57
+        entries, _ = backtest.sample_intervals(groups, found, first, last, backtest.SEED, per_type=4)
+        rebuilt, summary = backtest.sample_intervals(groups, found, first, last, backtest.SEED, per_type=4,
+                                                     pinned=entries)
+        old_controls = {backtest.sample_key(entry, "I"): entry for entry in entries if entry["group"] == "control"}
+        new_controls = {backtest.sample_key(entry, "I"): entry for entry in rebuilt if entry["group"] == "control"}
+        self.assertEqual([key for key in old_controls if key not in new_controls], [])
+        self.assertTrue(all(new_controls[key]["pair_id"] == entry["pair_id"]
+                            for key, entry in old_controls.items()))
+        self.assertEqual(sum(summary["pinned_pair_replaced"].values()), 0)
+        control_pairs = {entry["pair_id"] for entry in entries if entry["group"] == "control"}
+        paired = {entry["pair_id"]: entry for entry in entries
+                  if entry["group"] == "flagged" and entry["pair_id"] in control_pairs}
+        broken = min(paired.values(), key=lambda entry: entry["window_start_week_utc"])
+        moved = last
+        moved_entries, moved_summary = backtest.sample_intervals(
+            groups, found, moved, last, backtest.SEED, per_type=4, pinned=entries)
+        self.assertGreater(sum(moved_summary["pinned_pair_replaced"].values()), 0)
+        self.assertNotIn(broken["pair_id"], {entry["pair_id"] for entry in moved_entries
+                                            if entry["group"] == "control"})
+
+    def test_control_validity_rejects_missing_workflow_week_and_overlap(self):
+        rows = [(BASE + week, "complete", 1) for week in range(59)]
+        groups = {(1, "a.yml"): rows}
+        entry = {"repo_id": 1, "workflow_path": "a.yml", "type": "dormancy",
+                 "window_start_week_utc": "2026-07-06", "window_end_week_utc": "2026-07-13"}
+        self.assertTrue(backtest.control_is_valid(groups, {}, {}, entry, EVALUATION, BASE + 57))
+        self.assertFalse(backtest.control_is_valid({}, {}, {}, entry, EVALUATION, BASE + 57))
+        self.assertFalse(backtest.control_is_valid(groups, {(1, "a.yml"): [(EVALUATION + 1, EVALUATION + 1)]},
+                                                  {}, entry, EVALUATION, BASE + 57))
+        start = week_number(date.fromisoformat(entry["window_start_week_utc"]))
+        end = week_number(date.fromisoformat(entry["window_end_week_utc"]))
+        self.assertFalse(backtest.control_is_valid(groups, {}, {(1, "a.yml"): [(start, end)]},
+                                                  entry, EVALUATION, BASE + 57))
+        gap = [(BASE + week, "complete", 1) for week in range(59) if week != 47]
+        self.assertFalse(backtest.control_is_valid({(1, "a.yml"): gap}, {}, {}, entry, EVALUATION, BASE + 57))
+
+    def test_asof_digest_is_bound_to_the_p03_batch(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        write_asof(p03, workflows)
+        groups, inventory = read_panel(p03)
+        batch = deliver(p03, self.root / "lifecycle")[0]
+        target, _ = backtest.prepare(p03, batch, self.root / "backtest")
+        self.assertTrue(self.manifest(target)["checks"][4]["ok"])
+        manifest_path = p03 / "manifest.json"
+        original = copy.deepcopy(json.loads(manifest_path.read_text(encoding="utf-8")))
+        write_asof(p03, workflows, extra_cutoff=True)
+        manifest_path.write_text(json.dumps(original))
+        self.assertEqual(backtest.asof_check(p03, groups, EVALUATION)["mismatches"], 0)
+        with self.assertRaisesRegex(ValueError, "workflow_asof differs from the P03 accepted digest"):
+            backtest.prepare(p03, batch, self.root / "backtest")
+        report = {"status": "success", "p03_batch": "p03-unit",
+                  "outputs": original["outputs"]}
+        report_path = self.root / "p03-report.json"
+        report_path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "workflow_asof differs from the P03 accepted digest"):
+            backtest.prepare(p03, batch, self.root / "backtest", expected_p03_report=report_path)
+
+    def test_lifecycle_upstream_must_be_verified_and_same_batch(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        write_asof(p03, workflows)
+        batch = deliver(p03, self.root / "lifecycle")[0]
+        manifest_path = batch / "manifest.json"
+        original = manifest_path.read_text(encoding="utf-8")
+        manifest = json.loads(original)
+        manifest["upstream"]["verified"] = False
+        manifest_path.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "no verified P03 upstream evidence"):
+            backtest.prepare(p03, batch, self.root / "backtest")
+        manifest["upstream"]["verified"] = True
+        manifest["upstream"]["p03_batch"] = "p03-other"
+        manifest_path.write_text(json.dumps(manifest))
+        with self.assertRaisesRegex(ValueError, "different P03 batches"):
+            backtest.prepare(p03, batch, self.root / "backtest")
+
+    def test_acceptance_status_distinguishes_bootstrap_and_partial(self):
+        entry = {"repo_id": 1, "workflow_path": "a.yml", "type": "dormancy",
+                 "window_start_week_utc": "2026-07-06", "window_end_week_utc": "2026-07-13"}
+        run = {"run_id": 1}
+        key = backtest.sample_key(entry, "I")
+        run_key = backtest.sample_key(run, "R")
+        empty = {"intervals": {}, "runs": {}}
+        self.assertEqual(backtest.acceptance_status([entry], [run], empty, True), "awaiting_review")
+        self.assertEqual(backtest.acceptance_status([entry], [run], {"intervals": {key: "real_change"},
+                                                                    "runs": {}}, True), "partial")
+        self.assertEqual(backtest.acceptance_status([entry], [run], {"intervals": {key: "real_change"},
+                                                                    "runs": {run_key: "normal"}},
+                                                    False), "partial")
+        self.assertEqual(backtest.acceptance_status([entry], [run], {"intervals": {key: "real_change"},
+                                                                    "runs": {run_key: "normal"}},
+                                                    True), "success")
+
+    def test_review_limitations_counts_containment(self):
+        def control(start, end):
+            return {"group": "control", "repo_id": 1, "workflow_path": "a.yml",
+                    "window_start_week_utc": start, "window_end_week_utc": end,
+                    "length_weeks": (date.fromisoformat(end) - date.fromisoformat(start)).days // 7 + 1}
+        entries = [control("2026-06-29", "2026-09-07"), control("2026-07-13", "2026-07-20"),
+                   control("2026-08-03", "2026-08-10")]
+        self.assertEqual(backtest.review_limitations(entries, {"control": {"counts": {}}})
+                         ["overlapping_control_pairs"], 2)
 
     def test_lifecycle_batch_must_be_the_delivered_one(self):
         p03 = write_panel(self.root / "p03", synthetic_panel())
