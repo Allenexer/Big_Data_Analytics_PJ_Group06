@@ -423,6 +423,23 @@ class LifecyclePipeline(unittest.TestCase):
         self.assertEqual(prepare(path, self.root / "out", expected_report=report)[2]["upstream"]["p03_batch"],
                          "p03-accepted")
 
+    def test_verified_upstream_requires_a_p02_batch(self):
+        table, path = write_panel(self.root / "p03", PANEL)
+        accepted(path, table, "p03-accepted")
+        manifest_path = path.parent / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest.pop("p02_batch")
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "manifest records no p02_batch"):
+            prepare(self.root / "p03", self.root / "out")
+        report = self.root / "accepted.json"
+        report.write_text(json.dumps({
+            "status": "success", "p03_batch": "p03-accepted",
+            "outputs": {path.name: {"rows": table.num_rows, "bytes": path.stat().st_size,
+                                    "sha256": sha256_file(path)}}}))
+        with self.assertRaisesRegex(ValueError, "report records no p02_batch"):
+            prepare(self.root / "p03", self.root / "out", expected_report=report)
+
     def test_loose_panel_needs_a_reference_to_be_verified(self):
         table, path = write_panel(self.root / "p03", PANEL, file="loose.parquet")
         self.assertEqual(prepare(path, self.root / "out")[2]["upstream"],

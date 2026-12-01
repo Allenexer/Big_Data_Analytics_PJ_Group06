@@ -172,6 +172,8 @@ def upstream_evidence(source, inventory, expected_report=None):
             raise ValueError("P03 acceptance report records no p03_batch")
         reference = report_path.name
         p02 = report.get("p02_batch")
+        if not p02:
+            raise ValueError("P03 acceptance report records no p02_batch")
     elif manifest is not None:
         recorded = manifest["outputs"][name]
         if "sha256" not in recorded:
@@ -183,6 +185,8 @@ def upstream_evidence(source, inventory, expected_report=None):
             raise ValueError("P03 manifest records no batch_id")
         reference = "manifest.json"
         p02 = manifest.get("p02_batch")
+        if not p02:
+            raise ValueError("P03 manifest records no p02_batch")
     else:
         return {"p03_batch": None, "verified": False, "reference": None, "p02_batch": None}
     if report is not None and manifest is not None:

@@ -317,3 +317,23 @@ Codex 在 `codex/p05` 核对 43 个跟踪文件，六文档原稿见 `git show d
 | 测试 | P05 69 项通过；全仓 139 项中 18 项为既有 Windows 时区环境错误、4 项无 PySpark 跳过。 |
 
 送审表 `reports/p05/p05_t03_interval_rereview.csv` 保持全空，回填件 `..._filled.csv` 与 key 另存；正式报告 `reports/p05/p05_t03_acceptance.json` 已更新为 `status=success`。文档只补 README 样本步骤和本节，`plan.md`、`AGENTS.md`、系统设计/开发顺序和他人段落未改，待验收后才勾选。
+
+## 2026-12-01 · 交付前收尾：T02 来源强制校验与再盲审证据
+
+接上一节，按刘陈昱/GPT 对 `9d6a0a1` 的复审完成收尾。检测公式、冻结阈值、71 行区间判读和 100 行 run 判读均未改动。
+
+| 项 | 修复与复核 |
+|---|---|
+| T02 来源校验 | `upstream_evidence` 在使用验收报告或 manifest 标记 `verified=True` 时，均强制要求非空 `p02_batch`；只有既无 manifest 也无报告的开发模式才保留 `verified=False`。补报告缺 P02、manifest 缺 P02 两条回归。 |
+| 再盲审证据 | 送审表 `reports/p05/p05_t03_interval_rereview.csv`（36 行全空）、回填件 `..._filled.csv`、独立 key `..._key.json` 三件套。18 个受影响样本是最终配对中不在 v1 的 18 个新对照；另 18 行是这些对照所配对的 flagged 样本，作为干扰项混入，使空白栏不暴露组别。回填只取 18 个对照的重新判读（3 real / 6 normal / 9 insufficient），干扰项 verdict 不参与统计。三件套 SHA-256：送审 `debb46cb…`、回填 `f205b3c0…`、key `d2c6b9a4…`。 |
+| 判读日期 | Excel 将送审表日期显示为 `2026/7/6` 等本地格式；回填前按隐藏 key 与 `sample_key` 恢复 ISO 日期，36 行身份重新校验通过，判读内容未改。 |
+| 工作区清理 | `.gitignore`、`requirements.txt`、5 份 P02 历史报告仅为 CRLF 差异；统一为 LF 并在 `.gitattributes` 增加 `.gitignore`、`requirements.txt`、`reports/p02/*.json` 约定，未改写 P02 报告内容，工作区恢复干净。 |
+| 测试记录 | 本机 Windows 11 / CPython 3.12.10 / PyArrow 25.0.1、无 tzdata 与 PySpark：`python -m unittest discover -s tests` 共 140 项，118 项通过、18 项既有 tzdata 错误、4 项 PySpark 跳过；P05 三模块 70 项全过。审查环境报告的 131 项通过、4 项跳过来自其自身依赖条件（缺 PyArrow，只做静态编译），与本地数字差异属环境和发现范围不同，不是新增失败。完整输出存 `.local/full-tests-2026-12-01.txt`（本地，不入库）。 |
+
+| 最终结果 | 数值 |
+|---|---|
+| T02 | 批次 `p05-lifecycle-43009afc…`，11,044 个区间；upstream P03 `p03-76f186f2…`、P02 `app-20261125190005-0027_8644c332`。 |
+| T03 | 批次 `p05-backtest-8fb6ad6e…`；9 项检查通过。评估窗 1,095 沉寂、339 突发、127 恢复。 |
+| 人工复核 | 71/71、100/100；flagged 35/40（87.5%）对 control 6/31（19.35%，差 0.6815），可判断 6/16（37.5%）对 35/40，差 0.5；run 50/50 对 11/50，差 0.78；对照同 workflow 3/8、跨 workflow 3/23。 |
+
+本节批次取代上一节的 T02 `616d6ac1…` 与 T03 `416d6348…`，差异仅来自 T02 强制 P02 校验后的代码哈希；区间、报警和人工判读结果不变。文档只补本节，`plan.md`、`AGENTS.md`、系统设计/开发顺序和他人段落未改，待验收后才勾选。
