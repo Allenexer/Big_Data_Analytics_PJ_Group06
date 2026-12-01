@@ -1391,8 +1391,9 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
                  "environment": {"python": platform.python_version(), "pyarrow": pa.__version__,
                                  "numpy": np.__version__, "platform": platform.platform()}})
 
+    score_identity = None if scores is None else {"sha256": scores["sha256"], "manifest": scores["manifest"]}
     fingerprint = {"inputs": {"workflow_week": inventory[0]["sha256"], "workflow_asof": p03["workflow_asof"]["sha256"],
-                              "run_scores": scores and scores["sha256"], "p03": p03, "p03_report": p03_report},
+                              "run_scores": score_identity, "p03": p03, "p03_report": p03_report},
                    "lifecycle_batch": delivered["batch_id"], "config_sha256": config_digest(FROZEN_CONFIG),
                    "code": code_digests(), "seed": SEED, "windows": {name: list(map(str, span))
                                                                         for name, span in windows.items()},
@@ -1406,6 +1407,11 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
             recorded = manifest.get("outputs", {}).get(name, {})
             if recorded.get("sha256") != sha256_file(target / name) or recorded.get("bytes") != (target / name).stat().st_size:
                 raise ValueError(f"Stored T03 output differs from its manifest: {name}")
+        recorded_scores = (manifest.get("inputs") or {}).get("run_scores") or {}
+        recorded_identity = {"sha256": recorded_scores.get("sha256"),
+                             "manifest": recorded_scores.get("manifest")}
+        if (scores is None and recorded_scores) or (scores is not None and recorded_identity != score_identity):
+            raise ValueError("Stored T03 batch records a different run-score identity")
     return target, reused
 
 

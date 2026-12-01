@@ -325,11 +325,11 @@ Codex 在 `codex/p05` 核对 43 个跟踪文件，六文档原稿见 `git show d
 | 项 | 修复与复核 |
 |---|---|
 | T02 来源校验 | `upstream_evidence` 在使用验收报告或 manifest 标记 `verified=True` 时，均强制要求非空 `p02_batch`；只有既无 manifest 也无报告的开发模式才保留 `verified=False`。补报告缺 P02、manifest 缺 P02 两条回归。 |
-| 再盲审证据 | 送审表 `reports/p05/p05_t03_interval_rereview.csv`（36 行全空）、回填件 `..._filled.csv`、独立 key `..._key.json` 三件套。18 个受影响样本是最终配对中不在 v1 的 18 个新对照；另 18 行是这些对照所配对的 flagged 样本，作为干扰项混入，使空白栏不暴露组别。回填只取 18 个对照的重新判读（3 real / 6 normal / 9 insufficient），干扰项 verdict 不参与统计。三件套 SHA-256：送审 `debb46cb…`、回填 `f205b3c0…`、key `d2c6b9a4…`。 |
+| 再盲审证据 | 送审表 `reports/p05/p05_t03_interval_rereview.csv`（36 行全空）、回填件 `..._filled.csv`、独立 key `..._key.json` 三件套。18 个受影响样本是最终配对中不在 v1 的 18 个新对照；另 18 行是这些对照所配对的 flagged 样本，作为干扰项混入，使空白栏不暴露组别。回填只取 18 个对照的重新判读（3 real / 6 normal / 9 insufficient），干扰项 verdict 不参与统计。三件套 SHA-256：送审 `debb46cb…`、回填 `bcfea273…`、key `d2c6b9a4…`。回填件由送审表按键回收裁决后重建：Excel 曾把 6 个 flagged 干扰行的周序列写成千分位数字，观测列以送审原表为准恢复，18 个计分对照不受影响。 |
 | 判读日期 | Excel 将送审表日期显示为 `2026/7/6` 等本地格式；回填前按隐藏 key 与 `sample_key` 恢复 ISO 日期，36 行身份重新校验通过，判读内容未改。 |
 | 反例测试 | 补 T02 复用批次被篡改 upstream 时必须拒绝、T03 的 P03 manifest 或验收报告缺 `p02_batch` 时必须拒绝两条反例；对应代码路径此前存在但无测试覆盖。 |
 | 工作区清理 | `.gitignore`、`requirements.txt`、5 份 P02 历史报告仅为 CRLF 差异；统一为 LF 并在 `.gitattributes` 增加 `.gitignore`、`requirements.txt`、`reports/p02/*.json` 约定，未改写 P02 报告内容，工作区恢复干净。 |
-| 测试记录 | 本机 Windows 11 / CPython 3.12.10 / PyArrow 25.0.1、无 tzdata 与 PySpark：`python -m unittest discover -s tests` 共 142 项，120 项通过、18 项既有 tzdata 错误、4 项 PySpark 跳过；P05 三模块 72 项全过。审查环境报告的 131 项通过、4 项跳过来自其自身依赖条件（缺 PyArrow，只做静态编译），与本地数字差异属环境和发现范围不同，不是新增失败。完整输出存 `.local/full-tests-2026-12-01.txt`（本地，不入库）。 |
+| 测试记录 | 本机 Windows 11 / CPython 3.12.10 / PyArrow 25.0.1、无 tzdata 与 PySpark：`python -m unittest discover -s tests` 共 143 项，121 项通过、18 项既有 tzdata 错误、4 项 PySpark 跳过；P05 三模块 73 项全过。审查环境报告的 131 项通过、4 项跳过来自其自身依赖条件（缺 PyArrow，只做静态编译），与本地数字差异属环境和发现范围不同，不是新增失败。完整输出存 `.local/full-tests-2026-12-01.txt`（本地，不入库）。 |
 
 | 最终结果 | 数值 |
 |---|---|
@@ -338,3 +338,26 @@ Codex 在 `codex/p05` 核对 43 个跟踪文件，六文档原稿见 `git show d
 | 人工复核 | 71/71、100/100；flagged 35/40（87.5%）对 control 6/31（19.35%，差 0.6815），可判断 6/16（37.5%）对 35/40，差 0.5；run 50/50 对 11/50，差 0.78；对照同 workflow 3/8、跨 workflow 3/23。 |
 
 本节批次取代上一节的 T02 `616d6ac1…` 与 T03 `416d6348…`，差异仅来自 T02 强制 P02 校验后的代码哈希；区间、报警和人工判读结果不变。文档只补本节，`plan.md`、`AGENTS.md`、系统设计/开发顺序和他人段落未改，待验收后才勾选。
+
+## 2026-12-01 · 交付同步、参数指标与导出复核
+
+按刘陈昱/GPT 对 `a0cf223` 的复审更新交付件。检测公式、阈值、71 行区间判读和 100 行 run 判读均未改动。
+
+| 项 | 修复与复核 |
+|---|---|
+| 再盲审回填件 | 审查发现回填件 6 行 flagged 干扰项的周序列被 Excel 写成千分位数字（如 `1,523,274,921,…`），全部 36 行的布尔列也从 `False`/`True` 变成大写。已按 `review_id` 从送审原表回收观测列、只保留裁决和备注重建；36 行观测列与送审表逐项一致，18 个计分对照的裁决未变。回填件 SHA-256 更新为 `bcfea273…`。 |
+| v2 key | 正式复跑的区间 key 有 7 个对照的 `control_source` 与入库版不同（入库版仍是旧 `same_workflow`）。已用最终批次 `2eb51117…` 的 key 覆盖 `reports/p05/p05_t03_interval_review_key_v2.json`，7 项与报告同 3/8、跨 3/23 一致；SHA-256 `a8e5513a…`。 |
+| 参数报告 | 补跑后 `lifecycle_pipeline.py` 摘要由 `8f09ab30…` 更正为当前源码 `c4fe91c3…`。 |
+| 参数指标 | `stable_min` 误把 400 个种子的最小误报率当作最坏种子；改为 `stable_max` 取最大值。`baseline_active_weeks=20` 与冻结值最大误报率同为 1.1071，不再报“worst-seed”；`all` 由 1.1071 升至 1.3571，正确报出该理由；两者仍因整体误报升高被淘汰。补等值与升高两个边界测试。 |
+| 样本命令 | README 更正 747-run 样本路径：P03 样本 manifest 无 SHA，不能作回执；复制其 `workflow_week.parquet` 到独立空目录跑 T02（`verified=false`，22 段），再用原样本目录和该 T02 批次跑 T03，得到预期的评估覆盖不足。正式验收仍要求 `--expect-p03`。 |
+| 评分器版本 | T03 批次指纹纳入 `run_scores` 的 `sha256` 与 manifest（含 `scorer_sha256`），复用时再比对分数身份。补“分数文件相同、仅换评分器版本会生成新批次”的回归。 |
+| 交付说明 | 本节更正上一节对审查环境的记录：上一轮实际执行了固定全量回测和全仓测试（其环境 131 项通过、4 项跳过），不是只做静态编译。PR 正文/评论待 push 后按最终批次更新。 |
+
+| 最终结果 | 数值 |
+|---|---|
+| T02 | 批次 `p05-lifecycle-43009afc…`，11,044 段；P03 `p03-76f186f2…`、P02 `app-20261125190005-0027_8644c332`。 |
+| T03 | 批次 `p05-backtest-2eb51117…`；9 项检查通过；评估窗 1,095 沉寂、339 突发、127 恢复。 |
+| 人工复核 | 71/71、100/100；flagged 35/40（87.5%）对 control 6/31（19.35%，差 0.6815），可判断 6/16（37.5%）对 35/40，差 0.5；run 50/50 对 11/50，差 0.78；对照同 3/8、跨 3/23。 |
+| 测试 | P05 73 项通过；本机全仓 143 项中 121 项通过、18 项既有 tzdata 错误、4 项 PySpark 跳过。 |
+
+文档只补本节和上一节的事实更正；`plan.md`、`AGENTS.md`、系统设计/开发顺序和他人段落未改，待验收后才勾选。

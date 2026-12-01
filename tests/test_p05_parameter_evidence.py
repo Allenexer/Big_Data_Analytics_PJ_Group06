@@ -17,7 +17,7 @@ def rows_of(counts, first=0, tail=0):
 
 
 def metric(**overrides):
-    values = dict(stable_fa=0.5, stable_min=0.3, dormancy_recall=1.0, dormancy_delay=3,
+    values = dict(stable_fa=0.5, stable_max=0.3, dormancy_recall=1.0, dormancy_delay=3,
                   dormancy_min=0.9, sparse_recall=1.0, sparse_delay=7, sparse_min=0.9,
                   burst_recall=0.95, burst_delay=1, truncated_rate=0.0, supported=1704,
                   scenario_recall={name: 1.0 for name in
@@ -123,6 +123,10 @@ class Dominance(unittest.TestCase):
         self.assertTrue(pe.dominates(metric(stable_fa=0.45), prior)["dominates"])
         self.assertFalse(pe.dominates(metric(stable_fa=0.45, dormancy_recall=0.95), prior)["dominates"])
         self.assertFalse(pe.dominates(metric(stable_fa=0.45, sparse_delay=9), prior)["dominates"])
+        self.assertTrue(pe.dominates(metric(stable_fa=0.45, stable_max=0.3), prior)["dominates"])
+        worse = pe.dominates(metric(stable_fa=0.45, stable_max=0.35), prior)
+        self.assertFalse(worse["dominates"])
+        self.assertIn("worst-seed false alarms worse", worse["failures"])
         self.assertFalse(pe.dominates(metric(stable_fa=0.45, sparse_recall=0.9), prior)["dominates"])
         self.assertFalse(pe.dominates(metric(stable_fa=0.45, supported=1600), prior)["dominates"])
         self.assertFalse(pe.dominates(metric(stable_fa=0.45, truncated_rate=0.05), prior)["dominates"])
@@ -187,7 +191,7 @@ class RealAndRows(unittest.TestCase):
         metric = pe._metric({"stable": synthetic["stable"], "dormancy_onset": synthetic["dormancy_onset"],
                              "dormancy_sparse_onset": synthetic["dormancy_sparse_onset"],
                              "burst": synthetic["burst"], "scenarios": synthetic["scenarios"], "real": real})
-        self.assertEqual(set(metric), {"stable_fa", "stable_min", "dormancy_recall", "dormancy_delay",
+        self.assertEqual(set(metric), {"stable_fa", "stable_max", "dormancy_recall", "dormancy_delay",
                                        "dormancy_min", "sparse_recall", "sparse_delay", "sparse_min",
                                        "burst_recall", "burst_delay", "scenario_recall", "scenario_delay",
                                        "truncated_rate", "supported"})

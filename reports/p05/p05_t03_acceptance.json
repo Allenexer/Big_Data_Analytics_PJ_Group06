@@ -23,7 +23,7 @@
     "status": "checked",
     "workflows_with_prior_runs": 7161
   },
-  "batch_id": "p05-backtest-8fb6ad6e8042d2527bfd09f846ff5fc4d5db00719c6b3e81b240a5147e7cd334",
+  "batch_id": "p05-backtest-2eb511177f66e5a713d550a1e8beb1eb6922223f5788452053fc2e54890495f4",
   "checks": [
     {
       "detail": {
@@ -127,7 +127,7 @@
     }
   ],
   "code_sha256": {
-    "backtest.py": "5e74daa9dcf8916fed083c9d31822172a6074b544d1f3b8af733eac412dd9328",
+    "backtest.py": "2f570c262bc9fa1b31777bc0ec2f0294888c3dd029a8d96b69382dd94914ea77",
     "lifecycle.py": "955dcaabebe52c28d5f1ccf75a183f429ebc24258d4d3d3ac7ed47f5e6ff3d0c",
     "lifecycle_benchmark.py": "f7ea8b2d268c0448c0ca704d6c8563ff23c6daa8a6ab593be5cfaeb4bfccaa02",
     "lifecycle_pipeline.py": "c4fe91c3cd7ca03976429e46df68d69b37b317b3cae2467795921dd6da4a5b2c"

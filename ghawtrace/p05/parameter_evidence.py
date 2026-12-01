@@ -374,7 +374,7 @@ def _metric(result):
     """The selection metrics: synthetic accuracy plus real support at the tuning start."""
     return {
         "stable_fa": result["stable"]["false_alarms_per_workflow_year"],
-        "stable_min": result["stable"]["per_seed_false_alarms_per_workflow_year"]["min"],
+        "stable_max": result["stable"]["per_seed_false_alarms_per_workflow_year"]["max"],
         "dormancy_recall": result["dormancy_onset"]["recall"],
         "dormancy_delay": (result["dormancy_onset"]["delay_weeks"] or {}).get("median"),
         "dormancy_min": result["dormancy_onset"]["per_seed_recall"]["min"],
@@ -403,7 +403,7 @@ def dominates(candidate, prior):
             failures.append(reason)
 
     fail(candidate["stable_fa"] > prior["stable_fa"], "stable false alarms higher")
-    fail(candidate["stable_min"] > prior["stable_min"] + TOLERANCE, "worst-seed false alarms worse")
+    fail(candidate["stable_max"] > prior["stable_max"] + TOLERANCE, "worst-seed false alarms worse")
     fail(candidate["dormancy_recall"] < prior["dormancy_recall"], "dormancy recall lower")
     fail(candidate["dormancy_delay"] is None, "no dormancy alarms")
     fail(candidate["dormancy_delay"] is not None and candidate["dormancy_delay"] > TARGET_DELAY,

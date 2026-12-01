@@ -1,7 +1,7 @@
 {
   "review_id": {
     "I0001": {
-      "control_source": "same_workflow",
+      "control_source": "other_workflow",
       "group": "control",
       "pair_id": "380971085|.github/workflows/dockerfile-readiness.lock.yml|dormancy|2026-06-22|2026-07-13",
       "sample_key": "1237300465|.github/workflows/daily-repo-status.lock.yml|dormancy|2026-07-13|2026-08-03",
@@ -262,7 +262,7 @@
       "window_start_week_utc": "2026-09-07"
     },
     "I0030": {
-      "control_source": "same_workflow",
+      "control_source": "other_workflow",
       "group": "control",
       "pair_id": "1159603166|.github/workflows/sdk-release-monitor.lock.yml|burst|2026-07-27|2026-08-03",
       "sample_key": "2928944|.github/workflows/sdk-build-repair.lock.yml|burst|2026-08-17|2026-08-24",
@@ -316,7 +316,7 @@
       "window_start_week_utc": "2026-07-27"
     },
     "I0036": {
-      "control_source": "same_workflow",
+      "control_source": "other_workflow",
       "group": "control",
       "pair_id": "967642377|.github/workflows/test-reviewer-on-pr.agent.lock.yml|burst|2026-08-31|2026-09-07",
       "sample_key": "1257386619|.github/workflows/pr-iteration.lock.yml|burst|2026-08-10|2026-08-17",
@@ -334,7 +334,7 @@
       "window_start_week_utc": "2026-08-10"
     },
     "I0038": {
-      "control_source": "same_workflow",
+      "control_source": "other_workflow",
       "group": "control",
       "pair_id": "1257386619|.github/workflows/pr-iteration.lock.yml|burst|2026-08-24|2026-08-31",
       "sample_key": "493822714|.github/workflows/autofix.lock.yml|burst|2026-08-03|2026-08-10",
@@ -388,7 +388,7 @@
       "window_start_week_utc": "2026-08-03"
     },
     "I0044": {
-      "control_source": "same_workflow",
+      "control_source": "other_workflow",
       "group": "control",
       "pair_id": "1124402104|.github/workflows/pr-sous-chef.lock.yml|burst|2026-08-03|2026-08-17",
       "sample_key": "108311273|.github/workflows/mgmt-guidance.lock.yml|burst|2026-08-24|2026-09-07",
@@ -559,7 +559,7 @@
       "window_start_week_utc": "2026-07-06"
     },
     "I0063": {
-      "control_source": "same_workflow",
+      "control_source": "other_workflow",
       "group": "control",
       "pair_id": "1054829197|.github/workflows/test-copilot-nosandbox-command.lock.yml|burst|2026-08-24|2026-08-31",
       "sample_key": "967642377|.github/workflows/test-reviewer-on-pr.agent.lock.yml|burst|2026-08-17|2026-08-24",
@@ -631,7 +631,7 @@
       "window_start_week_utc": "2026-07-27"
     },
     "I0071": {
-      "control_source": "same_workflow",
+      "control_source": "other_workflow",
       "group": "control",
       "pair_id": "108311273|.github/workflows/mgmt-guidance.lock.yml|burst|2026-07-06|2026-07-20",
       "sample_key": "1124402104|.github/workflows/pr-sous-chef.lock.yml|burst|2026-07-06|2026-07-20",

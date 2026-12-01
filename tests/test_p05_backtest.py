@@ -97,7 +97,7 @@ def synthetic_panel(seed=5, count=80):
     return workflows
 
 
-def score_batch(folder, unit="us", zone=None, files=1, manifest=True):
+def score_batch(folder, unit="us", zone=None, files=1, manifest=True, scorer="scorer-a"):
     """A P05-T01 style score table: three quarters of the runs are scored inside the window."""
     rng = random.Random(11)
     rows = []
@@ -121,7 +121,8 @@ def score_batch(folder, unit="us", zone=None, files=1, manifest=True):
         pq.write_table(table.slice(part * size, size), folder / "run_scores" / f"part-{part:05d}.parquet")
     if manifest:
         (folder / "manifest.json").write_text(json.dumps({"status": "success", "rows": 600, "unique_runs": 600,
-                                                          "time_type": "timestamp", "p02_batch": "p02-unit"}))
+                                                          "time_type": "timestamp", "p02_batch": "p02-unit",
+                                                          "scorer_sha256": scorer}))
     return folder
 
 
@@ -743,6 +744,23 @@ class Backtest(unittest.TestCase):
         batch = deliver(p03, self.root / "lifecycle")[0]
         with self.assertRaisesRegex(ValueError, "different P02 batches"):
             backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
+
+    def test_scorer_version_changes_t03_batch_identity(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        write_asof(p03, workflows)
+        scores = score_batch(self.root / "scores", scorer="scorer-a")
+        batch = deliver(p03, self.root / "lifecycle")[0]
+        first, reused = backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
+        self.assertFalse(reused)
+        self.assertEqual(self.manifest(first)["inputs"]["run_scores"]["manifest"]["scorer_sha256"], "scorer-a")
+        changed = json.loads((scores / "manifest.json").read_text(encoding="utf-8"))
+        changed["scorer_sha256"] = "scorer-b"
+        (scores / "manifest.json").write_text(json.dumps(changed))
+        second, reused = backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
+        self.assertNotEqual(first, second)
+        self.assertFalse(reused)
+        self.assertEqual(self.manifest(second)["inputs"]["run_scores"]["manifest"]["scorer_sha256"], "scorer-b")
 
     def test_p03_p02_batch_is_required_downstream_too(self):
         workflows = synthetic_panel()
