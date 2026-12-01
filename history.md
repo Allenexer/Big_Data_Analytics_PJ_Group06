@@ -325,7 +325,7 @@ Codex 在 `codex/p05` 核对 43 个跟踪文件，六文档原稿见 `git show d
 | 项 | 修复与复核 |
 |---|---|
 | T02 来源校验 | `upstream_evidence` 在使用验收报告或 manifest 标记 `verified=True` 时，均强制要求非空 `p02_batch`；只有既无 manifest 也无报告的开发模式才保留 `verified=False`。补报告缺 P02、manifest 缺 P02 两条回归。 |
-| 再盲审证据 | 送审表 `reports/p05/p05_t03_interval_rereview.csv`（36 行全空）、回填件 `..._filled.csv`、独立 key `..._key.json` 三件套。18 个受影响样本是最终配对中不在 v1 的 18 个新对照；另 18 行是这些对照所配对的 flagged 样本，作为干扰项混入，使空白栏不暴露组别。回填只取 18 个对照的重新判读（3 real / 6 normal / 9 insufficient），干扰项 verdict 不参与统计。三件套 SHA-256：送审 `debb46cb…`、回填 `bcfea273…`、key `d2c6b9a4…`。回填件由送审表按键回收裁决后重建：Excel 曾把 6 个 flagged 干扰行的周序列写成千分位数字，观测列以送审原表为准恢复，18 个计分对照不受影响。 |
+| 再盲审证据 | 送审表 `reports/p05/p05_t03_interval_rereview.csv`（36 行全空）、回填件 `..._filled.csv`、独立 key `..._key.json` 三件套。18 个受影响样本是最终配对中不在 v1 的 18 个新对照；另 18 行是这些对照所配对的 flagged 样本，作为干扰项混入，使空白栏不暴露组别。回填只取 18 个对照的重新判读（3 real / 6 normal / 9 insufficient），干扰项 verdict 不参与统计。三件套 SHA-256：送审 `debb46cb…`、回填 `bcfea273…`、key `d2c6b9a4…`。回填件由送审表按键回收裁决后重建：Excel 曾把 6 个 flagged 干扰行（X0001/X0007/X0008/X0022/X0023/X0035）的 10 个周序列字段写成千分位数字；18 个计分对照的序列零差异。观测列以送审原表为准恢复。 |
 | 判读日期 | Excel 将送审表日期显示为 `2026/7/6` 等本地格式；回填前按隐藏 key 与 `sample_key` 恢复 ISO 日期，36 行身份重新校验通过，判读内容未改。 |
 | 反例测试 | 补 T02 复用批次被篡改 upstream 时必须拒绝、T03 的 P03 manifest 或验收报告缺 `p02_batch` 时必须拒绝两条反例；对应代码路径此前存在但无测试覆盖。 |
 | 工作区清理 | `.gitignore`、`requirements.txt`、5 份 P02 历史报告仅为 CRLF 差异；统一为 LF 并在 `.gitattributes` 增加 `.gitignore`、`requirements.txt`、`reports/p02/*.json` 约定，未改写 P02 报告内容，工作区恢复干净。 |
