@@ -56,7 +56,8 @@ WINDOWS = {"baseline": (date(2025, 8, 11), date(2026, 3, 30)),
 INTERVAL_SHEET = ("review_id", "sample_key", "type", "repo_id", "workflow_path", "window_start_week_utc",
                   "window_end_week_utc", "length_weeks", "weeks_observed_before", "active_weeks_before",
                   "runs_before", "runs_window", "runs_after", "reaches_last_complete_week", "verdict", "note")
-INTERVAL_KEY = ("sample_key", "group", "type", "control_source", "window_start_week_utc", "window_end_week_utc")
+INTERVAL_KEY = ("sample_key", "group", "type", "control_source", "pair_id",
+                "window_start_week_utc", "window_end_week_utc")
 RUN_SHEET = ("review_id", "sample_key", "run_id", "repo_id", "workflow_path", "created_at_utc", "elapsed_seconds",
              "run_attempts", "n_history", "median_seconds", "mad_seconds", "verdict", "note")
 RUN_KEY = ("sample_key", "group", "score", "reason", "score_at_utc")
@@ -299,12 +300,12 @@ def sensitivity(groups, frozen, first, last, source):
 
 # ------------------------------------------------------------------- review
 
-def control_window(rows, detected, length, rng, first=None, last=None):
-    """A stretch of ``length`` complete weeks outside detected intervals.
+def control_window(rows, detected, length, rng, first=None, last=None, exclude=()):
+    """A stretch of ``length`` complete weeks outside detected and selected intervals.
 
-    ``first`` and ``last`` restrict the window to the evaluation period. A control
-    that starts before or ends after the evaluation period would mix a different
-    workflow rhythm into the comparison, which the review rejected.
+    ``first`` and ``last`` require the entire window inside the evaluation period.
+    ``exclude`` prevents a new control from overlapping controls already selected
+    for the same workflow.
     """
     candidates = []
     for start in range(len(rows) - length + 1):
@@ -313,6 +314,8 @@ def control_window(rows, detected, length, rng, first=None, last=None):
         if any(state != "complete" for _, state, _ in window):
             continue
         if any(begin <= last_day and first_day <= end for begin, end in detected):
+            continue
+        if any(begin <= last_day and first_day <= end for begin, end in exclude):
             continue
         if first is not None and first_day < first:
             continue
@@ -371,7 +374,7 @@ def load_previous_sample(review_path, key_path):
     return entries
 
 
-def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE, pinned=None):
+def sample_intervals_legacy(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE, pinned=None):
     """Flagged intervals alarmed in the window, each next to a control window.
 
     With ``pinned`` entries from a previous review, flagged intervals and controls
@@ -497,6 +500,173 @@ def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE,
                      "pinned_replaced": dict(sorted(pinned_replaced.items()))}
 
 
+def sample_intervals(groups, found, first, last, seed, per_type=REVIEW_PER_TYPE, pinned=None):
+    """Pair every flagged interval with a length-matched control inside the evaluation period.
+
+    The blind sample key contains workflow, type and window but never the group.
+    Each control occupies exactly one slot of the same type and length as its
+    matched flagged interval. A slot without a valid window is counted once as
+    unavailable; matched + unavailable always equals the flagged count.
+    """
+    def is_alarm(item):
+        return item[2]["interval_type"] in ALARM_TYPES and item[2]["detection_status"] == "detected"
+
+    population = sorted((item for item in found if is_alarm(item) and first <= item[2]["alarm"] <= last),
+                        key=lambda item: (item[2]["interval_type"], item[0], item[1], item[2]["start"]))
+    alarm_index = {(repo, workflow, row["interval_type"], row["start"], row["end"]): row
+                   for repo, workflow, row in population}
+    spans = {}
+    for item in found:
+        if is_alarm(item):
+            spans.setdefault(item[:2], []).append((item[2]["start"], item[2]["end"]))
+    last_complete = last_complete_week(groups)
+    workflows = sorted(groups)
+    rng = random.Random(seed)
+    entries, selected_spans = [], {}
+    unavailable, sources = Counter(), Counter()
+    pinned_kept, pinned_replaced = Counter(), Counter()
+    seen = set()
+
+    def append_entry(entry):
+        key = sample_key(entry, "I")
+        if key in seen:
+            return False
+        seen.add(key)
+        entries.append(entry)
+        return True
+
+    def dates(item):
+        return (week_number(date.fromisoformat(item["window_start_week_utc"])),
+                week_number(date.fromisoformat(item["window_end_week_utc"])))
+
+    def build(item, group, source=None, pair_id=None):
+        start, end = dates(item)
+        entry = interval_entry(groups, item["repo_id"], item["workflow_path"], start, end, group, last_complete)
+        entry.update(type=item["type"], control_source=source, pair_id=pair_id,
+                     verdict=item.get("verdict", ""))
+        return entry
+
+    def control_is_valid(item):
+        start, end = dates(item)
+        if start < first or end > last:
+            return False
+        rows = groups[item["repo_id"], item["workflow_path"]]
+        begin = start - rows[0][0]
+        window = rows[begin:begin + end - start + 1]
+        if len(window) != end - start + 1 or any(state != "complete" for _, state, _ in window):
+            return False
+        return not any(begin <= end and start <= stop for begin, stop in spans.get(
+            (item["repo_id"], item["workflow_path"]), []))
+
+    def add_control(kind, length, preferred, pair_id):
+        owner = preferred
+        begin = control_window(groups[owner], spans.get(owner, []), length, rng, first, last,
+                               selected_spans.get(owner, []))
+        source = "same_workflow"
+        if begin is None:
+            order = workflows[:]
+            rng.shuffle(order)
+            begin, source = None, "other_workflow"
+            for candidate in order:
+                begin = control_window(groups[candidate], spans.get(candidate, []), length, rng, first, last,
+                                       selected_spans.get(candidate, []))
+                if begin is not None:
+                    owner = candidate
+                    break
+        if begin is None:
+            return None
+        sources[source] += 1
+        selected_spans.setdefault(owner, []).append((begin, begin + length - 1))
+        entry = interval_entry(groups, owner[0], owner[1], begin, begin + length - 1, "control", last_complete)
+        entry.update(type=kind, control_source=source, pair_id=pair_id, verdict="")
+        return entry
+
+    pinned_by_kind = {kind: {"flagged": [], "control": []} for kind in ALARM_TYPES}
+    for item in pinned or ():
+        if item["type"] not in pinned_by_kind:
+            continue
+        if item["group"] == "flagged":
+            key = (item["repo_id"], item["workflow_path"], item["type"], *dates(item))
+            if key in alarm_index:
+                pinned_by_kind[item["type"]]["flagged"].append(item)
+            else:
+                pinned_replaced[item["type"]] += 1
+        elif item["group"] == "control":
+            if control_is_valid(item):
+                pinned_by_kind[item["type"]]["control"].append(item)
+            else:
+                pinned_replaced[item["type"]] += 1
+
+    pinned_flagged_keys = {sample_key(item, "I") for items in pinned_by_kind.values() for item in items["flagged"]}
+    slot_counts = Counter()
+    for kind in ALARM_TYPES:
+        flagged = pinned_by_kind[kind]["flagged"][:per_type]
+        extra_flagged = []
+        if len(flagged) < per_type:
+            pool = [item for item in population if item[2]["interval_type"] == kind
+                    and sample_key({"repo_id": item[0], "workflow_path": item[1], "type": kind,
+                                    "window_start_week_utc": week_date(item[2]["start"]).isoformat(),
+                                    "window_end_week_utc": week_date(item[2]["end"]).isoformat()}, "I")
+                    not in pinned_flagged_keys]
+            extra_flagged = rng.sample(pool, min(per_type - len(flagged), len(pool)))
+        slots = []
+        for item in flagged:
+            entry = build(item, "flagged")
+            entry["pair_id"] = sample_key(entry, "I")
+            if append_entry(entry):
+                slots.append({"key": entry["pair_id"], "length": entry["length_weeks"],
+                              "preferred": (entry["repo_id"], entry["workflow_path"])})
+                pinned_kept[kind] += 1
+        for repo, workflow, row in extra_flagged:
+            entry = {**interval_entry(groups, repo, workflow, row["start"], row["end"], "flagged", last_complete),
+                     "type": kind, "control_source": None, "verdict": ""}
+            entry["pair_id"] = sample_key(entry, "I")
+            if append_entry(entry):
+                slots.append({"key": entry["pair_id"], "length": row["length"],
+                              "preferred": (repo, workflow)})
+
+        slot_counts[kind] = len(slots)
+        controls = list(pinned_by_kind[kind]["control"])
+        matched = 0
+        for slot in slots:
+            control = next((item for item in controls
+                            if (dates(item)[1] - dates(item)[0] + 1) == slot["length"]), None)
+            if control is not None:
+                controls.remove(control)
+                entry = build(control, "control", control.get("control_source"), slot["key"])
+                selected_spans.setdefault((entry["repo_id"], entry["workflow_path"]), []).append(
+                    (week_number(date.fromisoformat(entry["window_start_week_utc"])),
+                     week_number(date.fromisoformat(entry["window_end_week_utc"]))))
+                if append_entry(entry):
+                    sources[entry["control_source"]] += 1
+                    matched += 1
+                    pinned_kept[kind] += 1
+                else:
+                    unavailable[kind] += 1
+                continue
+            entry = add_control(kind, slot["length"], slot["preferred"], slot["key"])
+            if entry is None or not append_entry(entry):
+                unavailable[kind] += 1
+            else:
+                matched += 1
+        pinned_replaced[kind] += len(controls)
+        controls = []
+        if matched + unavailable[kind] != len(slots):
+            raise ValueError("Control pairing does not balance flagged slots")
+    rng.shuffle(entries)
+    return entries, {
+        "population_by_type": dict(sorted(Counter(item[2]["interval_type"] for item in population).items())),
+        "target_by_type": dict(sorted(slot_counts.items())),
+        "matched_by_type": {kind: sum(1 for entry in entries if entry["group"] == "control"
+                                      and entry["type"] == kind) for kind in ALARM_TYPES},
+        "unavailable_by_type": dict(sorted(unavailable.items())),
+        "control_unavailable": dict(sorted(unavailable.items())),
+        "control_source": dict(sorted(sources.items())),
+        "pinned_kept": dict(sorted(pinned_kept.items())),
+        "pinned_replaced": dict(sorted(pinned_replaced.items())),
+    }
+
+
 def utc_micros(column):
     """Timestamps as microseconds since the epoch, read as UTC with or without a stored zone."""
     return pc.cast(pc.cast(column, pa.timestamp("us")), pa.int64())
@@ -577,11 +747,11 @@ def sample_runs(table, window, seed, size=RUN_REVIEW):
 
 
 def sample_key(entry, prefix):
-    """Stable identity of a review sample: workflow and window, or the run ID."""
+    """Stable identity of a review sample; the interval key never encodes the group."""
     if prefix == "R":
         return f"run:{entry['run_id']}"
     return "|".join(str(entry.get(name, "")) for name in
-                    ("repo_id", "workflow_path", "group", "type", "window_start_week_utc", "window_end_week_utc"))
+                    ("repo_id", "workflow_path", "type", "window_start_week_utc", "window_end_week_utc"))
 
 
 def write_review(path, entries, sheet, hidden, prefix):
@@ -599,7 +769,7 @@ def write_review(path, entries, sheet, hidden, prefix):
         for number, entry in enumerate(entries, 1):
             entry["review_id"] = f"{prefix}{number:04d}"
             writer.writerow([entry.get(column, "") for column in sheet])
-            key[entry["review_id"]] = {field: entry[field] for field in hidden}
+            key[entry["review_id"]] = {field: entry.get(field, "") for field in hidden}
     return key
 
 

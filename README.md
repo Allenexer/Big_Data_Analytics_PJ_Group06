@@ -220,13 +220,25 @@ P03=<P03 批次目录或 workflow_week.parquet>
 python -m ghawtrace.p05.lifecycle_pipeline --p03-batch "$P03" --output-root .local/p05-lifecycle \
   --expect-p03 reports/p03/p03_t02_acceptance.json
 BATCH=<上一条输出的 batch_dir>
+# 初次运行只生成复核表，报告写到本地，不能写入库路径
 python -m ghawtrace.p05.backtest --p03-batch "$P03" --lifecycle-batch "$BATCH" \
   --output-root .local/p05-backtest --run-scores <P05-T01 批次> \
   --expect-p02-batch app-20261125190005-0027_8644c332 \
+  --report .local/p05-t03-bootstrap.json
+# 填好判读后，按修订样本重跑正式报告
+python -m ghawtrace.p05.backtest --p03-batch "$P03" --lifecycle-batch "$BATCH" \
+  --output-root .local/p05-backtest --run-scores <P05-T01 批次> \
+  --expect-p02-batch app-20261125190005-0027_8644c332 \
+  --previous-interval-review reports/p05/p05_t03_interval_verdicts_v1.csv \
+  --previous-interval-key reports/p05/p05_t03_interval_review_key.json \
+  --interval-verdicts reports/p05/p05_t03_interval_verdicts.csv \
+  --run-verdicts reports/p05/p05_t03_run_verdicts.csv \
   --report reports/p05/p05_t03_acceptance.json
+python -m ghawtrace.p05.parameter_evidence --p03-batch "$P03" \
+  --output reports/p05/p05_t03_parameter_evidence.json
 ```
 
-`lifecycle_intervals.parquet` 每段区间一行。`review_intervals.csv` 和 `review_runs.csv` 用 `sample_key` 绑定判读，结论经 `--interval-verdicts`/`--run-verdicts` 传回；报告含逐周回放、敏感性、低支持度、截尾和人工复核统计。[T02 报告](reports/p05/p05_t02_acceptance.json) · [T03 报告](reports/p05/p05_t03_acceptance.json)
+`lifecycle_intervals.parquet` 每段区间一行。`review_intervals.csv` 和 `review_runs.csv` 用不含分组的 `sample_key` 绑定判读；`pair_id` 只保存在独立 key 文件。结论经 `--interval-verdicts`/`--run-verdicts` 传回；报告含逐周回放、敏感性、低支持度、截尾和人工复核统计。[T02 报告](reports/p05/p05_t02_acceptance.json) · [T03 报告](reports/p05/p05_t03_acceptance.json)
 
 ### 教师脚本双分片抽查（可选）
 

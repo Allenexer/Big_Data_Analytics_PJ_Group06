@@ -22,7 +22,7 @@
     "status": "checked",
     "workflows_with_prior_runs": 7161
   },
-  "batch_id": "p05-backtest-f26106f3d41143d96e52cd1779f32e02f4750c4cceca11aecd23e6bd4d210801",
+  "batch_id": "p05-backtest-5c1ae266176dce9d6c4d0c78e84e03369a342afc43092c76443e6de62833120d",
   "checks": [
     {
       "detail": {
@@ -88,8 +88,7 @@
       "detail": {
         "controls": 31,
         "unavailable": {
-          "burst": 2,
-          "dormancy": 14
+          "dormancy": 9
         }
       },
       "name": "control_windows_inside_evaluation",
@@ -105,7 +104,7 @@
     }
   ],
   "code_sha256": {
-    "backtest.py": "f61665d1d64171c85f1a7836cde9ed7f57a5112dcdac446b687ddfacb0db0dd5",
+    "backtest.py": "41438524f073191f1ef0745d25c6c1744c38b14030f91b37668a866f2d927de1",
     "lifecycle.py": "955dcaabebe52c28d5f1ccf75a183f429ebc24258d4d3d3ac7ed47f5e6ff3d0c",
     "lifecycle_benchmark.py": "f7ea8b2d268c0448c0ca704d6c8563ff23c6daa8a6ab593be5cfaeb4bfccaa02",
     "lifecycle_pipeline.py": "580095f9ae3cbfd4a4423ee9ef58d6b1304d33a40c4c90502088db0340f60b9d"
@@ -207,7 +206,7 @@
     "previous_interval_sample": {
       "key": {
         "file": "p05_t03_interval_review_key.json",
-        "sha256": "2125cf30432af2f11746b9e46ae3d5211cb066072d6368fea5a461cfb802f315"
+        "sha256": "f8e7bb178e9ce5c4eb284ceea9802cbb5fa36f5b640a058dc046316c177e3925"
       },
       "review": {
         "file": "p05_t03_interval_verdicts_v1.csv",
@@ -230,7 +229,7 @@
     "verdicts": {
       "intervals": {
         "file": "p05_t03_interval_verdicts.csv",
-        "sha256": "c1d44d371d2fe00f951706f31a33e4aee998e7dc75efff9dfec30f901d86a734"
+        "sha256": "582f8660d396a241932333de5fae2ecb8b7d8dee1ea1ada043d7d644c071bb9c"
       },
       "runs": {
         "file": "p05_t03_run_verdicts.csv",
@@ -280,49 +279,48 @@
   },
   "review": {
     "control_source": {
-      "other_workflow": 10,
-      "same_workflow": 10
+      "other_workflow": 16,
+      "same_workflow": 15
     },
     "control_unavailable": {
-      "burst": 2,
-      "dormancy": 14
+      "dormancy": 9
     },
     "intervals": {
       "control": {
         "counts": {
           "insufficient_evidence": 15,
-          "normal_rhythm": 9,
-          "real_change": 7
+          "normal_rhythm": 10,
+          "real_change": 6
         },
         "judgeable": {
-          "positive": 7,
+          "positive": 6,
           "reviewed": 16,
-          "share": 0.4375,
+          "share": 0.375,
           "wilson_95": [
-            0.231,
-            0.6682
+            0.1848,
+            0.6136
           ]
         },
-        "positive": 7,
+        "positive": 6,
         "reviewed": 31,
         "sampled": 31,
-        "share": 0.2258,
+        "share": 0.1935,
         "wilson_95": [
-          0.1139,
-          0.3981
+          0.0919,
+          0.3628
         ]
       },
       "control_by_source": {
         "other_workflow": {
-          "positive": 1,
-          "reviewed": 13
+          "positive": 2,
+          "reviewed": 16
         },
         "same_workflow": {
-          "positive": 6,
-          "reviewed": 18
+          "positive": 4,
+          "reviewed": 15
         }
       },
-      "difference": 0.6492,
+      "difference": 0.6815,
       "flagged": {
         "counts": {
           "normal_rhythm": 5,
@@ -346,15 +344,19 @@
           0.9454
         ]
       },
-      "judgeable_difference": 0.4375,
+      "judgeable_difference": 0.5,
       "limitations": {
-        "control_lengths_exceeding_flagged": 4,
+        "control_lengths_exceeding_flagged": 0,
         "insufficient_controls": 15,
         "note": "Wilson intervals assume independent samples; overlapping controls and unequal length counts are limitations.",
-        "overlapping_control_pairs": 2
+        "overlapping_control_pairs": 0
       },
       "primary_comparison": "judgeable",
       "status": "reviewed"
+    },
+    "matched_by_type": {
+      "burst": 20,
+      "dormancy": 11
     },
     "per_type": 20,
     "pinned_kept": {
@@ -419,6 +421,13 @@
       },
       "scored_runs_in_window": 801897,
       "status": "reviewed"
+    },
+    "target_by_type": {
+      "burst": 20,
+      "dormancy": 20
+    },
+    "unavailable_by_type": {
+      "dormancy": 9
     }
   },
   "review_sizes": {

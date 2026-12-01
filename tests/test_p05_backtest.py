@@ -284,6 +284,10 @@ class Backtest(unittest.TestCase):
         self.assertEqual(len(flagged), min(16, sum(min(8, count) for count in summary["population_by_type"].values())))
         self.assertTrue(all(kind in ("dormancy", "burst") for kind in summary["control_unavailable"]))
         self.assertGreaterEqual(sum(entry["type"] == "burst" for entry in entries if entry["group"] == "control"), 1)
+        for kind in ("dormancy", "burst"):
+            self.assertEqual(summary["target_by_type"][kind],
+                             summary["matched_by_type"][kind] + summary["unavailable_by_type"].get(kind, 0))
+        self.assertEqual(sum(summary["control_source"].values()), sum(summary["matched_by_type"].values()))
         for control in (entry for entry in entries if entry["group"] == "control"):
             self.assertIn(control["control_source"], ("same_workflow", "other_workflow"))
             start_week = week_number(date.fromisoformat(control["window_start_week_utc"]))
@@ -334,6 +338,43 @@ class Backtest(unittest.TestCase):
         start = week_number(date.fromisoformat(invalid["window_start_week_utc"]))
         end = week_number(date.fromisoformat(invalid["window_end_week_utc"]))
         self.assertLess(end, first)
+
+    def test_exported_sample_keys_never_contain_the_group(self):
+        entries = [{"repo_id": 1, "workflow_path": "a.yml", "group": "flagged", "type": "burst",
+                    "window_start_week_utc": "2026-07-06", "window_end_week_utc": "2026-07-20",
+                    "length_weeks": 3},
+                   {"repo_id": 1, "workflow_path": "a.yml", "group": "control", "type": "burst",
+                    "window_start_week_utc": "2026-08-03", "window_end_week_utc": "2026-08-17",
+                    "length_weeks": 3}]
+        key = backtest.write_review(self.root / "blind.csv", entries, backtest.INTERVAL_SHEET,
+                                    backtest.INTERVAL_KEY, "I")
+        rows = sheet(self.root, "blind.csv")
+        self.assertTrue(all("flagged" not in row["sample_key"] and "control" not in row["sample_key"]
+                            for row in rows))
+        self.assertEqual((key["I0001"]["group"], key["I0002"]["group"]), ("flagged", "control"))
+        self.assertTrue(all("pair_id" in meta for meta in key.values()))
+
+    def test_moved_evaluation_window_drops_old_flags(self):
+        workflows = synthetic_panel()
+        p03 = write_panel(self.root / "p03", workflows)
+        groups, _ = read_panel(p03)
+        found, _ = scan(groups)
+        first, last = EVALUATION, BASE + 57
+        old, _ = backtest.sample_intervals(groups, found, first, last, backtest.SEED, per_type=8)
+        pinned = [{"repo_id": entry["repo_id"], "workflow_path": entry["workflow_path"],
+                   "group": entry["group"], "type": entry["type"], "control_source": entry["control_source"],
+                   "window_start_week_utc": entry["window_start_week_utc"],
+                   "window_end_week_utc": entry["window_end_week_utc"],
+                   "verdict": "real_change" if entry["group"] == "flagged" else "normal_rhythm"}
+                  for entry in old]
+        moved = week_number(date(2026, 9, 7))
+        new, summary = backtest.sample_intervals(groups, found, moved, last, backtest.SEED, per_type=8, pinned=pinned)
+        self.assertGreater(summary["pinned_replaced"].get("burst", 0)
+                           + summary["pinned_replaced"].get("dormancy", 0), 0)
+        old_flags = {backtest.sample_key(entry, "I") for entry in old if entry["group"] == "flagged"}
+        new_flags = {backtest.sample_key(entry, "I") for entry in new if entry["group"] == "flagged"}
+        self.assertTrue(old_flags - new_flags)
+        self.assertGreaterEqual(len(new_flags), 1)
 
     def test_review_sheet_hides_the_groups(self):
         entries = [{"review_id": "", "group": "flagged", "run_id": 5, "note": "x"},

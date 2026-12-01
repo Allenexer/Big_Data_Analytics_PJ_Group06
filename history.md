@@ -262,15 +262,15 @@ Codex 在 `codex/p05` 核对 43 个跟踪文件，六文档原稿见 `git show d
 | 项 | 修复与复核 |
 |---|---|
 | P1-A P03 输入 | 同时读取批次 manifest 和验收报告：分别校验 manifest `status=success`、`batch_id`，报告 `status=success`、SHA-256、`p03_batch`，并比较两者周表的 rows/bytes；缺摘要或批次号不一致均拒绝。补批次号不符、manifest 失败、无摘要回归。 |
-| P1-B 区间对照 | 对照窗口必须**完整**落在评估期内，且长度与报警样本匹配。旧 40 flagged 保留；旧对照 13 个同时满足，18 个新对照补审，16 个无同长度/同评估期匹配记 unavailable。龙启波补审 18 行，71/71 完成。 |
+| P1-B 区间对照 | 盲审键去掉 `group`，分组和 `pair_id` 只留在独立 key JSON。对照按类型与长度逐槽配对：burst 20/20，dormancy 11 匹配 + 9 缺失，合计 31 matched + 9 unavailable = 40。旧 18 个暴露分组的判读废弃，18 个新对照重新盲审；旧 v1 的 40 标记和 13 对照沿用。71/71 完成。 |
 | P2-A 判读绑定 | 复核表加 `sample_key`，拒绝重复 review_id 和重复样本；run 判读按 `run_id` 迁移，100/100 沿用。 |
 | P2-B 分数表 | 实读行数与唯一 `run_id`，与 T01 清单和 P02 token 核对。 |
-| 完整性 | 评估期必须完整覆盖到最后一个完整周；`workflow_asof` 缺失即失败，并校验唯一键、期望键集和计数；T03 每个输出记 SHA-256，批次复用时逐文件校验。 |
-| 换行 | `.gitattributes` 固定 `*.py` 与 `reports/p05/*.csv` 为 LF；旧区间表存 `…_v1.csv`，新表和新键为 v2。 |
+| 完整性 | 评估期完整覆盖到最后一个完整周；`workflow_asof` 缺失即失败，校验唯一键、期望键集和计数；T03 每个输出记 SHA-256，复用时逐文件校验。旧 flagged 须在当前评估窗报警集合中才沿用，移动窗口有回归。 |
+| 换行/复跑 | `.gitattributes` 固定 `*.py`、`reports/p05/*.csv` 和 `reports/p05/*.json` 为 LF；旧区间表存 v1，新表/新键 v2。README 初次运行写本地，正式命令补 `--previous-interval-review`、`--previous-interval-key`、`--interval-verdicts`、`--run-verdicts` 和参数证据命令。 |
 
 | 最终结果 | 数值 |
 |---|---|
-| T03 报告 | 批次 `p05-backtest-f26106f3…`；7 项检查通过（含 `evaluation_window_fully_observed`、`asof_complete_and_agrees_with_weeks`、`control_windows_inside_evaluation`）；区间复核 flagged 35/40（87.5%）对 control 7/31（22.58%，差 0.6492），主对比取可判断子集 7/16（43.75%）对 35/40，差 0.4375；run 高分 50/50 对随机 11/50（差 0.78）。 |
-| 测试 | P05 55 项通过；全仓 125 项中 18 项为既有 Windows 时区环境错误、4 项无 PySpark 跳过。 |
+| T03 报告 | 批次 `p05-backtest-5c1ae266…`；7 项检查通过（含评估期完整、asof 唯一/键集、对照全在评估期）；区间复核 flagged 35/40（87.5%）对 control 6/31（19.35%，差 0.6815），主对比取可判断子集 6/16（37.5%）对 35/40，差 0.5；run 高分 50/50 对随机 11/50（差 0.78）。 |
+| 测试 | P05 57 项通过；全仓 127 项中 18 项为既有 Windows 时区环境错误、4 项无 PySpark 跳过。 |
 
-限制：16 个对照无同长度/同评估期匹配；15 个被判证据不足、2 对对照窗口重叠、4 个对照长度频数超过报警组，报告 `limitations` 已披露；新对照仍为单人小样本；run 级只比较 Top-50 与随机，未扫 P05-T01 分数阈值；参数证据 36 候选无严格占优。文档只补运行命令、区间字段和本节记录，未改“当前可用内容”“系统设计与开发顺序”或他人段落。
+限制：9 个 dormancy 对照无同长度/同评估期匹配；15 个对照被判证据不足；长度频数已逐槽对齐，重叠对为 0；报告 `limitations` 已披露。新对照仍为单人小样本；run 级只比较 Top-50 与随机，未扫 P05-T01 分数阈值；参数证据 36 候选无严格占优。文档只补运行命令、区间字段和本节记录，未改“当前可用内容”“系统设计与开发顺序”或他人段落。
