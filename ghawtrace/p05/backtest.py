@@ -984,10 +984,11 @@ def acceptance_status(entries, run_entries, verdicts, scores_given):
     return "partial"
 
 
-def review_limitations(entries, review_result):
+def review_limitations(entries, review_result, sampling=None):
     """Explicit sampling limitations for the interval review."""
     controls = [entry for entry in entries if entry["group"] == "control"]
     flagged = [entry for entry in entries if entry["group"] == "flagged"]
+    flagged_by_key = {sample_key(entry, "I"): entry for entry in flagged}
     spans = {}
     for entry in controls:
         spans.setdefault((entry["repo_id"], entry["workflow_path"]), []).append(
@@ -1000,37 +1001,56 @@ def review_limitations(entries, review_result):
     flagged_lengths = Counter(entry["length_weeks"] for entry in flagged)
     control_lengths = Counter(entry["length_weeks"] for entry in controls)
     excess = sum(max(0, count - flagged_lengths[length]) for length, count in control_lengths.items())
+    pair_length_mismatches = sum(
+        entry["length_weeks"] != flagged_by_key[entry["pair_id"]]["length_weeks"]
+        for entry in controls if entry.get("pair_id") in flagged_by_key)
+    unmatched = sum((sampling or {}).get("unavailable_by_type", {}).values())
+    workflow_count = len(spans)
+    repeated = len(controls) - workflow_count
+    note = ("Wilson intervals assume independent samples; "
+            + ("no control windows overlap, " if overlapping_pairs == 0
+               else f"{overlapping_pairs} control pairs overlap, ")
+            + "but repeated control workflows and unmatched or unequal-length slots remain limitations.")
     return {
         "insufficient_controls": review_result.get("control", {}).get("counts", {}).get("insufficient_evidence", 0),
+        "unmatched_controls": unmatched,
+        "control_samples": len(controls),
+        "control_workflows": workflow_count,
+        "repeated_control_workflows": repeated,
         "overlapping_control_pairs": overlapping_pairs,
+        "pair_length_mismatches": pair_length_mismatches,
         "control_lengths_exceeding_flagged": excess,
-        "note": "Wilson intervals assume independent samples; overlapping controls and unequal length counts are limitations.",
+        "note": note,
     }
 
 
 def evaluation_coverage(groups, first, last):
     """Every expected workflow needs a row for every evaluation week.
 
-    A workflow may still be ``before_first_observation`` at the final week; that is
-    allowed and simply cannot be judged. A missing row, ``unknown`` or ``partial``
-    at a required week means the panel does not actually cover the evaluation.
+    ``complete`` and ``before_first_observation`` always count as covered. A
+    ``partial`` week is also covered when it carries at least one run: it is real
+    activity for a workflow first appearing mid-window. ``partial`` with no runs,
+    ``unknown`` and a missing row do not cover the evaluation.
     """
+    def covered(state, count):
+        return state in ("complete", "before_first_observation") or (
+            state == "partial" and count is not None and count > 0)
+
     missing_last, bad_last, bad_weeks = [], [], []
     missing_weeks = complete_last = 0
-    allowed = ("complete", "before_first_observation")
     for key, rows in groups.items():
-        states = {week: state for week, state, _ in rows}
+        states = {week: (state, count) for week, state, count in rows}
         for week in range(first, last + 1):
-            state = states.get(week)
+            state, count = states.get(week, (None, None))
             if state is None:
                 missing_weeks += 1
-            elif state not in allowed:
-                bad_weeks.append((key, week, state))
-        state = states.get(last)
+            elif not covered(state, count):
+                bad_weeks.append((key, week, state, count))
+        state, count = states.get(last, (None, None))
         if state is None:
             missing_last.append(key)
-        elif state not in allowed:
-            bad_last.append((key, state))
+        elif not covered(state, count):
+            bad_last.append((key, state, count))
         if state == "complete":
             complete_last += 1
     return {
@@ -1040,10 +1060,12 @@ def evaluation_coverage(groups, first, last):
         "complete_at_last_week": complete_last,
         "first_missing_last_week": [list(key) for key in missing_last[:5]],
         "first_bad_week": [{"repo_id": key[0], "workflow_path": key[1],
-                            "week_utc": week_date(week).isoformat(), "state": state}
-                           for key, week, state in bad_weeks[:5]],
-        "first_bad_last_state": [{"repo_id": key[0], "workflow_path": key[1], "state": state}
-                                 for key, state in bad_last[:5]],
+                            "week_utc": week_date(week).isoformat(), "state": state,
+                            "run_count": count}
+                           for key, week, state, count in bad_weeks[:5]],
+        "first_bad_last_state": [{"repo_id": key[0], "workflow_path": key[1],
+                                  "state": state, "run_count": count}
+                                 for key, state, count in bad_last[:5]],
     }
 
 
@@ -1122,6 +1144,8 @@ def p03_evidence(source, inventory, expected_report=None):
                 for field in ("rows", "bytes"):
                     if field in shared and shared[field] != recorded.get(field):
                         raise ValueError(f"P03 manifest and report disagree on {name} {field}")
+                if shared.get("sha256") and shared["sha256"] != recorded["sha256"]:
+                    raise ValueError(f"P03 manifest and report disagree on {name} sha256")
     asof_file = folder / ASOF_FILE
     if not asof_file.is_file():
         raise ValueError(f"workflow_asof not found: {asof_file}")
@@ -1295,7 +1319,7 @@ def prepare(p03_batch, lifecycle_batch, output_root, run_scores=None, interval_v
         interval_review = reviewed(interval_key, verdicts["intervals"], VERDICTS["intervals"],
                                    GROUPS["intervals"])
         interval_review["primary_comparison"] = "judgeable"
-        interval_review["limitations"] = review_limitations(entries, interval_review)
+        interval_review["limitations"] = review_limitations(entries, interval_review, sampling)
         reviews = {"per_type": REVIEW_PER_TYPE, "runs": RUN_REVIEW, **sampling,
                    "intervals": interval_review}
         if review_runs is not None:

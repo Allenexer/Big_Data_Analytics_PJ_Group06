@@ -560,6 +560,8 @@ class Backtest(unittest.TestCase):
         self.assertNotIn("control_by_source", review["runs"])
         self.assertEqual((manifest["acceptance_status"], review["intervals"]["status"], review["runs"]["status"]),
                          ("partial", "partial", "reviewed"))
+        self.assertEqual((review["intervals"]["limitations"]["pair_length_mismatches"],
+                          review["intervals"]["limitations"]["overlapping_control_pairs"]), (0, 0))
         self.assertEqual(backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores,
                                           interval_verdicts=interval_verdicts, run_verdicts=run_verdicts)[1], True)
         full_intervals = fill_sheet(target / "review_intervals.csv", self.root / "intervals-all.csv", {
@@ -597,6 +599,19 @@ class Backtest(unittest.TestCase):
         broken = {(1, "full.yml"): full, (2, "gap.yml"): [row for row in full if row[0] != BASE + 50]}
         coverage = backtest.evaluation_coverage(broken, EVALUATION, BASE + 57)
         self.assertEqual((coverage["missing_week_cells"], coverage["missing_last_week"]), (1, 0))
+        positive_partial = [(BASE + week, "partial", 3) if week == 50 else (BASE + week, "complete", 1)
+                            for week in range(59)]
+        coverage = backtest.evaluation_coverage({(4, "partial.yml"): positive_partial}, EVALUATION, BASE + 57)
+        self.assertEqual((coverage["bad_week_cells"], coverage["bad_last_state"],
+                          coverage["complete_at_last_week"]), (0, 0, 1))
+        empty_partial = [(BASE + week, "partial", 0) if week == 50 else (BASE + week, "complete", 1)
+                         for week in range(59)]
+        coverage = backtest.evaluation_coverage({(5, "empty.yml"): empty_partial}, EVALUATION, BASE + 57)
+        self.assertEqual(coverage["bad_week_cells"], 1)
+        null_partial = [(BASE + week, "partial", None) if week == 50 else (BASE + week, "complete", 1)
+                        for week in range(59)]
+        coverage = backtest.evaluation_coverage({(6, "null.yml"): null_partial}, EVALUATION, BASE + 57)
+        self.assertEqual(coverage["bad_week_cells"], 1)
         workflows = {(1, "full.yml"): {week: ("complete", 1, 0) for week in range(59)},
                      (2, "early.yml"): {**{week: ("complete", 1, 0) for week in range(48)},
                                         **{week: ("unknown", None, None) for week in range(48, 59)}}}
@@ -698,15 +713,20 @@ class Backtest(unittest.TestCase):
         self.assertTrue(self.manifest(target)["checks"][4]["ok"])
         manifest_path = p03 / "manifest.json"
         original = copy.deepcopy(json.loads(manifest_path.read_text(encoding="utf-8")))
+        report = {"status": "success", "p03_batch": "p03-unit",
+                  "outputs": original["outputs"]}
+        report_path = self.root / "p03-report.json"
+        report_path.write_text(json.dumps(report))
+        wrong = copy.deepcopy(original)
+        wrong["outputs"][backtest.ASOF_FILE]["sha256"] = "0" * 64
+        manifest_path.write_text(json.dumps(wrong))
+        with self.assertRaisesRegex(ValueError, "P03 manifest and report disagree on workflow_asof.parquet sha256"):
+            backtest.p03_evidence(p03, inventory, report_path)
         write_asof(p03, workflows, extra_cutoff=True)
         manifest_path.write_text(json.dumps(original))
         self.assertEqual(backtest.asof_check(p03, groups, EVALUATION)["mismatches"], 0)
         with self.assertRaisesRegex(ValueError, "workflow_asof differs from the P03 accepted digest"):
             backtest.prepare(p03, batch, self.root / "backtest")
-        report = {"status": "success", "p03_batch": "p03-unit",
-                  "outputs": original["outputs"]}
-        report_path = self.root / "p03-report.json"
-        report_path.write_text(json.dumps(report))
         with self.assertRaisesRegex(ValueError, "workflow_asof differs from the P03 accepted digest"):
             backtest.prepare(p03, batch, self.root / "backtest", expected_p03_report=report_path)
 
@@ -752,8 +772,13 @@ class Backtest(unittest.TestCase):
                     "length_weeks": (date.fromisoformat(end) - date.fromisoformat(start)).days // 7 + 1}
         entries = [control("2026-06-29", "2026-09-07"), control("2026-07-13", "2026-07-20"),
                    control("2026-08-03", "2026-08-10")]
-        self.assertEqual(backtest.review_limitations(entries, {"control": {"counts": {}}})
-                         ["overlapping_control_pairs"], 2)
+        limits = backtest.review_limitations(entries, {"control": {"counts": {}}},
+                                             {"unavailable_by_type": {"dormancy": 9}})
+        self.assertEqual((limits["control_samples"], limits["control_workflows"],
+                          limits["repeated_control_workflows"], limits["unmatched_controls"],
+                          limits["pair_length_mismatches"], limits["overlapping_control_pairs"]),
+                         (3, 1, 2, 9, 0, 2))
+        self.assertIn("2 control pairs overlap", limits["note"])
 
     def test_lifecycle_batch_must_be_the_delivered_one(self):
         p03 = write_panel(self.root / "p03", synthetic_panel())

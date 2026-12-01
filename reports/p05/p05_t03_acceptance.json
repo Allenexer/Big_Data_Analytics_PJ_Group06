@@ -23,7 +23,7 @@
     "status": "checked",
     "workflows_with_prior_runs": 7161
   },
-  "batch_id": "p05-backtest-49b6540da2a59f34884ef56509d740bc5a0f8a6b7490498ff09820fa48df3d25",
+  "batch_id": "p05-backtest-7cb83885f5f932907693e68b2a540b119020920372ed88debf538f24cb070048",
   "checks": [
     {
       "detail": {
@@ -119,7 +119,7 @@
     }
   ],
   "code_sha256": {
-    "backtest.py": "28b4400b548dd98a7eb7cd2f5e3c0e821b2083cd8b1803fb318e1bac0d5334f0",
+    "backtest.py": "6c18cbc2ff0c7a2ff1a9afd79db7760fe39f6fcfa9b9fc10bbcb7bd987de77d6",
     "lifecycle.py": "955dcaabebe52c28d5f1ccf75a183f429ebc24258d4d3d3ac7ed47f5e6ff3d0c",
     "lifecycle_benchmark.py": "f7ea8b2d268c0448c0ca704d6c8563ff23c6daa8a6ab593be5cfaeb4bfccaa02",
     "lifecycle_pipeline.py": "580095f9ae3cbfd4a4423ee9ef58d6b1304d33a40c4c90502088db0340f60b9d"
@@ -377,9 +377,14 @@
       "judgeable_difference": 0.5,
       "limitations": {
         "control_lengths_exceeding_flagged": 0,
+        "control_samples": 31,
+        "control_workflows": 29,
         "insufficient_controls": 15,
-        "note": "Wilson intervals assume independent samples; overlapping controls and unequal length counts are limitations.",
-        "overlapping_control_pairs": 0
+        "note": "Wilson intervals assume independent samples; no control windows overlap, but repeated control workflows and unmatched or unequal-length slots remain limitations.",
+        "overlapping_control_pairs": 0,
+        "pair_length_mismatches": 0,
+        "repeated_control_workflows": 2,
+        "unmatched_controls": 9
       },
       "primary_comparison": "judgeable",
       "status": "reviewed"

@@ -277,21 +277,21 @@ Codex 在 `codex/p05` 核对 43 个跟踪文件，六文档原稿见 `git show d
 
 ## 2026-12-01 · P05-T02/T03 判读身份与上游证据复核
 
-接上一节，按刘陈昱/GPT 对 `d585cf3` 的审查补齐验收边界。未改变检测公式、冻结阈值或参数证据，也未重做人工判读。
+接上一节，按刘陈昱/GPT 对 `d585cf3` 和 `9446c28` 的连续审查补齐验收边界。未改变检测公式、冻结阈值或参数证据，也未重做人工判读。
 
 | 项 | 修复与复核 |
 |---|---|
 | 判读身份 | `read_verdicts` 从 CSV 可见字段重算 `sample_key`：区间须由 repo/workflow/type/窗口复现，run 须等于 `run:<run_id>`，不符即拒绝；旧样本迁移同时核对 CSV 与 key 的类型、窗口、工作流身份和 `review_id` 集合。 |
-| 上游证据 | T03 强制 T02 `upstream.verified=true` 且 P03 批次号一致；新增 `--expect-p03`，按 P03 验收报告核对 `workflow_week` 与 `workflow_asof` 的 SHA-256/bytes，`asof_check` 的摘要须与验收报告一致。 |
-| 评估覆盖 | 逐 workflow 检查评估期每周都有记录；最后一周允许 `before_first_observation`，缺失、`unknown` 或 `partial` 均拒绝。边界检查改为面板首末周与评估窗的真实比较，不再恒真。 |
+| 上游证据 | T03 强制 T02 `upstream.verified=true` 且 P03 批次号一致；新增 `--expect-p03`，按 P03 验收报告核对 `workflow_week` 与 `workflow_asof` 的 SHA-256/bytes，`asof_check` 的摘要须与验收报告一致；manifest 与报告同时存在时，manifest 的 as-of SHA 也必须与报告一致。 |
+| 评估覆盖 | 逐 workflow 检查评估期每周都有记录；允许 `complete`、`before_first_observation`，以及带正运行数的 `partial`（新 workflow 中途首次出现）；拒绝缺失、`unknown`、零运行或空计数的 `partial`。边界检查改为面板首末周与评估窗的真实比较，不再恒真。 |
 | 旧对照 | 旧对照之间加入动态互斥；`pair_id` 随旧 key 迁移，原配对仍有效则保留，原 flagged 失效则明确计入 `pinned_pair_replaced` 并重抽，不静默改配；旧工作流缺失时标为失效而非中断。 |
 | 验收状态 | 报告区分 `awaiting_review`、`partial`、`success`；只有区间和 run 抽样全部判读且分数表齐备才为 `success`，正式报告路径拒绝非 success 写入。 |
-| 限制统计 | 对照重叠改为同工作流两两比较，包含大窗套小窗的情况。 |
+| 限制统计 | 对照重叠改为同工作流两两比较，包含大窗套小窗；报告补对照样本/工作流数、重复工作流、未匹配槽、配对长度不符等字段，并按是否有重叠生成准确说明。 |
 
 | 最终结果 | 数值 |
 |---|---|
-| T03 报告 | 批次 `p05-backtest-49b6540d…`；8 项检查通过（新增 P03 上游链）。`--expect-p03` 报告 SHA-256 `9126e121…`，周表 `d4310669…`，as-of `a63224e0…`，as-of 期望 7,161 个 workflow、缺/多/重复/不符均为 0；评估窗 11,396 个 workflow × 12 周共 136,752 格全部有记录，11,377 个最后一周为 `complete`，19 个尚未首次观测为 `before_first_observation`。 |
-| 人工复核 | 区间 71/71、run 100/100；flagged 35/40（87.5%）对 control 6/31（19.35%，差 0.6815），可判断子集 6/16（37.5%）对 35/40，差 0.5；run 50/50 对 11/50，差 0.78。新样本 71 个 `sample_key` 与上一版完全一致，判读未重做。 |
+| T03 报告 | 批次 `p05-backtest-7cb83885…`；8 项检查通过（新增 P03 上游链）。`--expect-p03` 报告 SHA-256 `9126e121…`，周表 `d4310669…`，as-of `a63224e0…`，as-of 期望 7,161 个 workflow、缺/多/重复/不符均为 0；评估窗 11,396 个 workflow × 12 周共 136,752 格全部有记录，11,377 个最后一周为 `complete`，19 个尚未首次观测为 `before_first_observation`。 |
+| 人工复核 | 区间 71/71、run 100/100；flagged 35/40（87.5%）对 control 6/31（19.35%，差 0.6815），可判断子集 6/16（37.5%）对 35/40，差 0.5；run 50/50 对 11/50，差 0.78。31 个对照来自 29 个 workflow（2 个重复），重叠对 0，配对长度不符 0，未匹配槽 9，证据不足 15。新样本 71 个 `sample_key` 与上一版完全一致，判读未重做。 |
 | 测试 | P05 65 项通过；全仓 135 项中 18 项为既有 Windows 时区环境错误、4 项无 PySpark 跳过。 |
 
 文档只补 README 的 `--expect-p03` 与状态说明、本节记录；`plan.md`、`AGENTS.md`、系统设计/开发顺序和他人段落未改，待验收后才勾选。
