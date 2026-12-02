@@ -23,7 +23,7 @@
     "status": "checked",
     "workflows_with_prior_runs": 7161
   },
-  "batch_id": "p05-backtest-bf48b388560f71428f6857d4967a95b01aa77612daa5883aa852ad9d9ac5a4de",
+  "batch_id": "p05-backtest-2c292f6e3f67d7c4c4535cd892552d1a562797c326a96993782539271a83d08a",
   "checks": [
     {
       "detail": {
@@ -272,7 +272,7 @@
     "verdicts": {
       "intervals": {
         "file": "p05_t03_interval_verdicts.csv",
-        "sha256": "42feb1cc2e6277c817151babfbc729f4911f9a1b362fec0578e995d043bfcd8a"
+        "sha256": "16b6f6d78dc29a2fc6fbcbc150295a9ee8ca2d2e12b45c54aa620f3decda2600"
       },
       "runs": {
         "file": "p05_t03_run_verdicts.csv",
