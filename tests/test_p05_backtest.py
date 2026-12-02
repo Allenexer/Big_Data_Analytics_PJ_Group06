@@ -97,7 +97,11 @@ def synthetic_panel(seed=5, count=80):
     return workflows
 
 
-def score_batch(folder, unit="us", zone=None, files=1, manifest=True, scorer="scorer-a"):
+SCORER_A = "a" * 64
+SCORER_B = "b" * 64
+
+
+def score_batch(folder, unit="us", zone=None, files=1, manifest=True, scorer=SCORER_A):
     """A P05-T01 style score table: three quarters of the runs are scored inside the window."""
     rng = random.Random(11)
     rows = []
@@ -749,30 +753,42 @@ class Backtest(unittest.TestCase):
         workflows = synthetic_panel()
         p03 = write_panel(self.root / "p03", workflows)
         write_asof(p03, workflows)
-        scores = score_batch(self.root / "scores", scorer="scorer-a")
+        scores = score_batch(self.root / "scores", scorer=SCORER_A)
         batch = deliver(p03, self.root / "lifecycle")[0]
         first, reused = backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
         self.assertFalse(reused)
-        self.assertEqual(self.manifest(first)["inputs"]["run_scores"]["manifest"]["scorer_sha256"], "scorer-a")
+        self.assertEqual(self.manifest(first)["inputs"]["run_scores"]["manifest"]["scorer_sha256"], SCORER_A)
         changed = json.loads((scores / "manifest.json").read_text(encoding="utf-8"))
-        changed["scorer_sha256"] = "scorer-b"
+        changed["scorer_sha256"] = SCORER_B
         (scores / "manifest.json").write_text(json.dumps(changed))
         second, reused = backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
         self.assertNotEqual(first, second)
         self.assertFalse(reused)
-        self.assertEqual(self.manifest(second)["inputs"]["run_scores"]["manifest"]["scorer_sha256"], "scorer-b")
+        self.assertEqual(self.manifest(second)["inputs"]["run_scores"]["manifest"]["scorer_sha256"], SCORER_B)
 
-    def test_run_score_manifest_requires_scorer_sha256(self):
+    def test_run_score_manifest_requires_a_valid_scorer_sha256(self):
         workflows = synthetic_panel()
         p03 = write_panel(self.root / "p03", workflows)
         write_asof(p03, workflows)
         scores = score_batch(self.root / "scores")
-        manifest = json.loads((scores / "manifest.json").read_text(encoding="utf-8"))
-        manifest.pop("scorer_sha256")
-        (scores / "manifest.json").write_text(json.dumps(manifest))
+        template = json.loads((scores / "manifest.json").read_text(encoding="utf-8"))
         batch = deliver(p03, self.root / "lifecycle")[0]
-        with self.assertRaisesRegex(ValueError, "records no scorer_sha256"):
-            backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
+        invalid = [("missing", None), ("blank", "   "), ("boolean", True), ("short", "abc"),
+                   ("non_hex", "g" * 64), ("too_short", "a" * 63), ("too_long", "a" * 65)]
+        for label, value in invalid:
+            manifest = dict(template)
+            if value is None:
+                manifest.pop("scorer_sha256")
+            else:
+                manifest["scorer_sha256"] = value
+            (scores / "manifest.json").write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError, "no valid scorer_sha256", msg=label):
+                backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
+        manifest["scorer_sha256"] = SCORER_A
+        (scores / "manifest.json").write_text(json.dumps(manifest))
+        self.assertTrue(backtest.valid_sha256(SCORER_A))
+        self.assertFalse(backtest.valid_sha256(SCORER_A + " "))
+        backtest.prepare(p03, batch, self.root / "backtest", run_scores=scores)
 
     def test_p03_p02_batch_is_required_downstream_too(self):
         workflows = synthetic_panel()
